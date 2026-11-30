@@ -99,8 +99,12 @@ class NoteWidget : AppWidgetProvider() {
                     data = android.net.Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
                 }
                 views.setRemoteAdapter(R.id.w_list, svc)
-                val tpl = Intent(context, NoteWidget::class.java).apply { action = ACTION_TOGGLE }
-                views.setPendingIntentTemplate(R.id.w_list, PendingIntent.getBroadcast(context, id * 3 + 100, tpl,
+                // template = invisible trampoline: checkbox row flips the item, any other row opens the note
+                val tpl = Intent(context, WidgetActionActivity::class.java).apply {
+                    action = "com.dvaosem.notes28.NOTE_ACT_$id"
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                }
+                views.setPendingIntentTemplate(R.id.w_list, PendingIntent.getActivity(context, id * 3 + 100, tpl,
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE))
             }
             views.setTextColor(R.id.w_title, fg)

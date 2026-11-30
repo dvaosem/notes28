@@ -55,6 +55,7 @@ class CheckListService : RemoteViewsService() {
                 v.setViewVisibility(R.id.cr_box, android.view.View.GONE)
                 v.setTextColor(R.id.cr_text, fg)
                 v.setInt(R.id.cr_text, "setPaintFlags", Paint.ANTI_ALIAS_FLAG)
+                if (noteId.isNotEmpty()) v.setOnClickFillInIntent(R.id.cr_root, Intent().putExtra(com.dvaosem.notes28.ui.MainActivity.EXTRA_NOTE_ID, noteId))
             }
             return v
         }
