@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
-<meta name="n28-build" content="n28-v190">
+<meta name="n28-build" content="n28-v191">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -964,7 +964,7 @@ html[data-layout="flow"] #flow-date{display:inline;font-size:.72rem;font-weight:
 .ft-h{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;color:var(--text);padding:0 .15rem;}
 .ft-h small{font-size:.72rem;color:var(--text2);font-weight:500;}
 .ft-ev{display:flex;align-items:center;gap:.6rem;border:none;cursor:pointer;width:100%;text-align:left;font:inherit;color:var(--text);background:var(--card,var(--surface));border-radius:13px;padding:.42rem .6rem;box-shadow:0 10px 22px -18px rgba(0,0,0,.5);}
-.ft-t{background:var(--surface2);border-radius:9px;padding:.15rem .45rem;font-size:.72rem;color:var(--text2);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.ft-t{background:var(--surface2);border-radius:9px;padding:.15rem .45rem;font-size:.72rem;color:var(--text2);white-space:nowrap;font-variant-numeric:tabular-nums;flex:0 0 auto;min-width:5.9rem;text-align:center;box-sizing:border-box;}
 .ft-n{flex:1;min-width:0;font-size:.86rem;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .ft-ev i{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
 .ft-task{display:flex;align-items:center;gap:.55rem;padding:.1rem .2rem;}
@@ -8070,7 +8070,7 @@ function addResurface() {
    '#cal-grid button.cd.sel{background:var(--accent-default);color:var(--accent-text);}'+
    '#cal-grid button.cd i{position:absolute;bottom:4px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor;opacity:.7;}'+
    '.cal-ev{display:flex;align-items:center;gap:.5rem;padding:.45rem .55rem;border-radius:10px;border:1px solid var(--border);margin-bottom:.35rem;font-size:.86rem;}'+
-   '.cal-ev .t{color:var(--text2);font-variant-numeric:tabular-nums;min-width:2.8rem;}.cal-ev .n{flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer;}'+
+   '.cal-ev .t{color:var(--text2);font-variant-numeric:tabular-nums;min-width:2.8rem;}.cal-ev .t{flex:0 0 auto;min-width:4.4rem!important;text-align:center;box-sizing:border-box;}.cal-ev .n{flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer;}'+
    '.cal-ev button{background:none;border:none;color:var(--text2);cursor:pointer;font-size:1rem;padding:.1rem .3rem;}'+
    '.cal-ev .to-g{font-size:.7rem;font-weight:700;border:1px solid var(--border);border-radius:8px;padding:.15rem .4rem;}'+
    '.cal-ev.g{border-style:dashed;}.cal-ev .gtag{font-size:.62rem;font-weight:800;color:var(--text2);border:1px solid var(--border);border-radius:6px;padding:.05rem .3rem;}'+
