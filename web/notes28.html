@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
-<meta name="n28-build" content="n28-v189">
+<meta name="n28-build" content="n28-v190">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -1631,18 +1631,21 @@ html[data-layout="flow"] #notes-grid.ft-anim .note-card:nth-child(n+6){animation
 </div>
 <!-- DRAW OVERLAY -->
 <div id="draw-overlay" style="display:none;position:fixed;inset:0;z-index:2000;background:#1a1a1a;flex-direction:column;">
+  <div id="draw-bgl" style="position:absolute;inset:0;background:#2a2a2a;pointer-events:none;"></div>
   <canvas id="draw-canvas" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;display:block;"></canvas>
   <div id="draw-toolbar" class="dbar dbar-top">
     <button id="draw-close" class="draw-ib" title="Zavrieť" aria-label="Zavrieť"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     <div class="dbar-title">Kresba</div>
     <button id="draw-undo" class="draw-ib" title="Späť" aria-label="Späť"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
     <button id="draw-redo" class="draw-ib" title="Dopredu" aria-label="Dopredu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+    <button id="draw-bg" class="draw-ib" title="Pozadie" aria-label="Pozadie"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></button>
     <button id="draw-clear" class="draw-ib" title="Vymazať všetko" aria-label="Vymazať všetko"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
     <button id="draw-save" class="dbar-save">Uložiť</button>
   </div>
   <div class="dbar dbar-bottom">
     <div class="dbar-row">
       <button class="draw-tool active" data-tool="pen" title="Pero" aria-label="Pero"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Pero</span></button>
+      <button class="draw-tool" data-tool="sweep" title="Zmazať celý ťah" aria-label="Zmazať celý ťah"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16c3-6 6-6 8-2s5 4 8-2"/><path d="m15 4 5 5M20 4l-5 5"/></svg><span>Ťah</span></button>
       <button class="draw-tool" data-tool="eraser" title="Guma" aria-label="Guma"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L11 21Z"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg><span>Guma</span></button>
       <div class="dbar-sep"></div>
       <button id="draw-color-btn" title="Farba" aria-label="Farba" style="background:#ffffff;"></button>
@@ -5717,18 +5720,63 @@ document.getElementById('modal-export-word').onclick = () => {
   let strokes = [], redoStack = [], cur = null;
   const palette = document.getElementById('draw-palette'), colorBtn = document.getElementById('draw-color-btn');
   const undoBtn = document.getElementById('draw-undo'), redoBtn = document.getElementById('draw-redo');
-  function strokeStyleOf(s) { return { col: s.tool === 'eraser' ? BG : s.color, w: s.tool === 'eraser' ? s.size * 2.5 : s.size }; }
+  function strokeStyleOf(s) { return { col: s.tool === 'eraser' ? '#000' : s.color, w: s.tool === 'eraser' ? s.size * 2.5 : s.size }; }
+  function setComp(s) { ctx.globalCompositeOperation = s.tool === 'eraser' ? 'destination-out' : 'source-over'; }
+  // pozadie plátna: nič / linajky / štvorčeky / bodky (CSS pod priehľadným plátnom, pri uložení sa dokreslí)
+  const BGS = [['none', 'Bez pozadia'], ['lines', 'Linajky'], ['grid', 'Štvorčeky'], ['dots', 'Bodky']];
+  let bgMode = 'none'; try { bgMode = localStorage.getItem('n28-draw-bg') || 'none'; } catch (e) {}
+  function applyBg() {
+    const st = document.getElementById('draw-bgl').style, L = 'rgba(255,255,255,.13)';
+    st.backgroundColor = BG;
+    st.backgroundImage = bgMode === 'lines' ? 'linear-gradient(to bottom,transparent 31px,' + L + ' 31px)'
+      : bgMode === 'grid' ? 'linear-gradient(' + L + ' 1px,transparent 1px),linear-gradient(90deg,' + L + ' 1px,transparent 1px)'
+      : bgMode === 'dots' ? 'radial-gradient(rgba(255,255,255,.28) 1.3px,transparent 1.6px)' : 'none';
+    st.backgroundSize = bgMode === 'lines' ? '100% 32px' : bgMode === 'grid' ? '24px 24px' : bgMode === 'dots' ? '22px 22px' : 'auto';
+    st.backgroundPosition = bgMode === 'dots' ? '11px 11px' : '0 0';
+  }
+  function paintBg(c, w, h) {
+    c.fillStyle = BG; c.fillRect(0, 0, w, h);
+    c.fillStyle = 'rgba(255,255,255,.13)';
+    if (bgMode === 'lines') for (let y = 31; y < h; y += 32) c.fillRect(0, y, w, 1);
+    if (bgMode === 'grid') { for (let y = 0; y < h; y += 24) c.fillRect(0, y, w, 1); for (let x = 0; x < w; x += 24) c.fillRect(x, 0, 1, h); }
+    if (bgMode === 'dots') { c.fillStyle = 'rgba(255,255,255,.28)'; for (let y = 22; y < h; y += 22) for (let x = 22; x < w; x += 22) { c.beginPath(); c.arc(x, y, 1.4, 0, Math.PI * 2); c.fill(); } }
+  }
+  applyBg();
+  document.getElementById('draw-bg').onclick = () => {
+    const i = (BGS.findIndex(b => b[0] === bgMode) + 1) % BGS.length;
+    bgMode = BGS[i][0]; try { localStorage.setItem('n28-draw-bg', bgMode); } catch (e) {}
+    applyBg(); showToast(BGS[i][1]);
+  };
   function paintStroke(s) {
     const { col, w } = strokeStyleOf(s), p = s.pts; if (!p || !p.length) return;
+    setComp(s);
     ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     if (p.length === 1) { ctx.beginPath(); ctx.arc(p[0][0], p[0][1], w / 2, 0, Math.PI * 2); ctx.fill(); return; }
     ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]); ctx.stroke();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  function liveFrom() { let from = 0; strokes.forEach((s, i) => { if (s.clear) from = i + 1; }); return from; }
+  function hiddenSet(from) { const h = new Set(); for (let i = from; i < strokes.length; i++) if (strokes[i].hide) h.add(strokes[i].hide); return h; }
+  function segDist(px, py, a, b) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy;
+    let t = l ? ((px - a[0]) * dx + (py - a[1]) * dy) / l : 0; t = Math.max(0, Math.min(1, t));
+    return Math.hypot(px - a[0] - t * dx, py - a[1] - t * dy);
+  }
+  // guma „celý ťah“: ťah, ktorého sa prst dotkne, zmizne (Späť ho vráti)
+  function sweepAt(x, y) {
+    const from = liveFrom(), hid = hiddenSet(from);
+    for (let i = strokes.length - 1; i >= from; i--) {
+      const s = strokes[i]; if (!s.pts || s.tool === 'eraser' || hid.has(s)) continue;
+      const r = s.size / 2 + 10, p = s.pts;
+      const hit = p.length === 1 ? Math.hypot(x - p[0][0], y - p[0][1]) <= r : p.some((q, j) => j && segDist(x, y, p[j - 1], q) <= r);
+      if (hit) { strokes.push({ hide: s }); redoStack = []; redraw(); return; }
+    }
   }
   function updUR() { undoBtn.style.opacity = strokes.length ? 1 : .35; redoBtn.style.opacity = redoStack.length ? 1 : .35; }
   function redraw() {
-    ctx.fillStyle = BG; ctx.fillRect(0, 0, canvas.offsetWidth, canvas.offsetHeight);
-    let from = 0; strokes.forEach((s, i) => { if (s.clear) from = i + 1; });
-    for (let i = from; i < strokes.length; i++) paintStroke(strokes[i]);
+    ctx.clearRect(0, 0, canvas.offsetWidth, canvas.offsetHeight);
+    const from = liveFrom(), hid = hiddenSet(from);
+    for (let i = from; i < strokes.length; i++) if (!hid.has(strokes[i])) paintStroke(strokes[i]);
     updUR();
   }
   function resizeCanvas() {
@@ -5746,7 +5794,7 @@ document.getElementById('modal-export-word').onclick = () => {
 
   // nástroje
   const toolBtns = document.querySelectorAll('.draw-tool');
-  toolBtns.forEach(btn => { btn.onclick = () => { toolBtns.forEach(b => b.classList.toggle('active', b === btn)); currentTool = btn.dataset.tool; canvas.style.cursor = currentTool === 'eraser' ? 'cell' : 'crosshair'; }; });
+  toolBtns.forEach(btn => { btn.onclick = () => { toolBtns.forEach(b => b.classList.toggle('active', b === btn)); currentTool = btn.dataset.tool; canvas.style.cursor = currentTool === 'pen' ? 'crosshair' : 'cell'; }; });
 
   // farby: ťuknutie na aktuálnu farbu rozbalí paletu
   colorBtn.onclick = e => { e.stopPropagation(); palette.classList.toggle('open'); };
@@ -5755,7 +5803,7 @@ document.getElementById('modal-export-word').onclick = () => {
       currentColor = btn.dataset.color; colorBtn.style.background = currentColor; sizePreview.style.background = currentColor;
       palette.querySelectorAll('.draw-color').forEach(b => b.classList.toggle('active', b === btn));
       palette.classList.remove('open');
-      if (currentTool === 'eraser') document.querySelector('.draw-tool[data-tool="pen"]').click();
+      if (currentTool !== 'pen') document.querySelector('.draw-tool[data-tool="pen"]').click();
     };
   });
 
@@ -5777,19 +5825,21 @@ document.getElementById('modal-export-word').onclick = () => {
     e.preventDefault(); palette.classList.remove('open');
     drawing = true;
     const { x, y } = getPos(e);
+    if (currentTool === 'sweep') { cur = { tool: 'sweep' }; sweepAt(x, y); return; }
     cur = { tool: currentTool, color: currentColor, size: currentSize, pts: [[x, y]] };
     paintStroke(cur); lastX = x; lastY = y;
   }
   function doDraw(e) {
     e.preventDefault();
     if (!drawing || !cur) return;
+    if (cur.tool === 'sweep') { const q = getPos(e); sweepAt(q.x, q.y); return; }
     const { x, y } = getPos(e), { col, w } = strokeStyleOf(cur);
-    cur.pts.push([x, y]);
+    cur.pts.push([x, y]); setComp(cur);
     ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(x, y);
-    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
     lastX = x; lastY = y;
   }
-  function endDraw() { if (drawing && cur) { strokes.push(cur); redoStack = []; updUR(); } drawing = false; cur = null; }
+  function endDraw() { if (drawing && cur && cur.tool !== 'sweep') { strokes.push(cur); redoStack = []; updUR(); } drawing = false; cur = null; }
 
   canvas.addEventListener('mousedown',  startDraw);
   canvas.addEventListener('mousemove',  doDraw);
@@ -5803,7 +5853,11 @@ document.getElementById('modal-export-word').onclick = () => {
   document.getElementById('draw-save').onclick = async () => {
     const saveBtn = document.getElementById('draw-save');
     saveBtn.textContent = '…'; saveBtn.disabled = true;
-    canvas.toBlob(async blob => {
+    const out = document.createElement('canvas'); out.width = canvas.width; out.height = canvas.height;
+    const oc = out.getContext('2d'), dpr = canvas.width / (canvas.offsetWidth || 1);
+    oc.setTransform(dpr, 0, 0, dpr, 0, 0); paintBg(oc, canvas.offsetWidth, canvas.offsetHeight);
+    oc.setTransform(1, 0, 0, 1, 0, 0); oc.drawImage(canvas, 0, 0);
+    out.toBlob(async blob => {
       try {
         const fd = new FormData();
         fd.append('file', blob, 'kresba.png');
@@ -9323,8 +9377,32 @@ function n28Dialog(o) {
   });
 }
 
+// odtlačok prsta (len APK): heslo poznámky drží Android Keystore, odomkne sa biometriou
+const N28B = window.AndroidBridge;
+const n28BioOk = () => { try { return !!(N28B && N28B.bioAvailable && N28B.bioAvailable()); } catch (e) { return false; } };
+const n28BioWait = {};
+window.n28BioResult = (id, pw) => { const f = n28BioWait['u' + id]; delete n28BioWait['u' + id]; if (f) f(pw); };
+window.n28BioSaved = (id, ok) => { const f = n28BioWait['s' + id]; delete n28BioWait['s' + id]; if (f) f(ok); };
+function n28BioGet(id) { return new Promise(res => { n28BioWait['u' + id] = res; try { N28B.bioUnlock(id); } catch (e) { res(null); } }); }
+async function n28BioOffer(note, pw) {
+  if (!n28BioOk() || N28B.bioHas(note.id)) return;
+  let asked = {}; try { asked = JSON.parse(localStorage.getItem('n28-bio-asked') || '{}'); } catch (e) {}
+  if (asked[note.id]) return;
+  asked[note.id] = 1; try { localStorage.setItem('n28-bio-asked', JSON.stringify(asked)); } catch (e) {}
+  const yes = await n28Dialog({ title: 'Odomykať odtlačkom?', text: 'Nabudúce túto poznámku odomkneš odtlačkom prsta (heslo ostane uložené len v tomto telefóne).', fields: [], ok: 'Zapnúť' });
+  if (!yes) return;
+  const ok = await new Promise(res => { n28BioWait['s' + note.id] = res; try { N28B.bioSave(note.id, pw); } catch (e) { res(false); } });
+  showToast(ok ? '🔓 Odtlačok zapnutý' : 'Odtlačok sa nepodarilo zapnúť', ok ? 'ok' : 'warn');
+}
 async function n28Unlock(note) {
-  let out = null;
+  if (n28BioOk() && N28B.bioHas(note.id)) {
+    const pw = await n28BioGet(note.id);
+    if (pw) {
+      try { const salt = n28unb64(note.enc.s); const k = { key: await n28Derive(pw, salt), salt }; return { k, payload: await n28Dec(k, note.enc) }; }
+      catch (e) { try { N28B.bioForget(note.id); } catch (_) {} showToast('Heslo sa zmenilo – zadaj ho znova', 'warn'); }
+    }
+  }
+  let out = null, usedPw = '';
   await n28Dialog({
     title: 'Chránená poznámka', text: note.title || '', fields: [{ ph: 'Heslo' }], ok: 'Odomknúť',
     submit: async v => {
@@ -9332,9 +9410,11 @@ async function n28Unlock(note) {
         const salt = n28unb64(note.enc.s);
         const k = { key: await n28Derive(v[0], salt), salt };
         out = { k, payload: await n28Dec(k, note.enc) };
+        usedPw = v[0];
       } catch (e) { return 'Nesprávne heslo'; }
     }
   });
+  if (out && usedPw) setTimeout(() => n28BioOffer(note, usedPw), 400);
   return out;
 }
 
