@@ -37,6 +37,7 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.lifecycle.lifecycleScope
 import com.dvaosem.notes28.R
+import com.dvaosem.notes28.security.BioVault
 import com.dvaosem.notes28.widget.NoteWidget
 import com.dvaosem.notes28.widget.WidgetPrefs
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
@@ -245,6 +246,28 @@ class MainActivity : AppCompatActivity() {
     }
 
     inner class AndroidBridge {
+
+        /** Fingerprint/face unlock for password-protected notes (passwords kept in the Android Keystore). */
+        @JavascriptInterface
+        fun bioAvailable(): Boolean = try { BioVault.available(this@MainActivity) } catch (e: Exception) { false }
+
+        @JavascriptInterface
+        fun bioHas(id: String): Boolean = BioVault.has(this@MainActivity, id)
+
+        @JavascriptInterface
+        fun bioForget(id: String) = BioVault.forget(this@MainActivity, id)
+
+        /** Answers via window.n28BioSaved(id, ok). */
+        @JavascriptInterface
+        fun bioSave(id: String, pw: String) {
+            runOnUiThread { BioVault.save(this@MainActivity, id, pw) { ok -> js("window.n28BioSaved&&window.n28BioSaved(" + JSONObject.quote(id) + "," + ok + ")") } }
+        }
+
+        /** Answers via window.n28BioResult(id, password|null). */
+        @JavascriptInterface
+        fun bioUnlock(id: String) {
+            runOnUiThread { BioVault.load(this@MainActivity, id) { pw -> js("window.n28BioResult&&window.n28BioResult(" + JSONObject.quote(id) + "," + (if (pw == null) "null" else JSONObject.quote(pw)) + ")") } }
+        }
 
         /** Startup timing (ms): process->onCreate, onCreate->pageStarted, onCreate->pageFinished. */
         @JavascriptInterface
