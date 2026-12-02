@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
-<meta name="n28-build" content="n28-v192">
+<meta name="n28-build" content="n28-v193">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -1103,7 +1103,7 @@ html[data-layout="flow"] #notes-grid.ft-anim .note-card:nth-child(n+6){animation
   #flow-pc-empty kbd{font-family:inherit;font-size:.72rem;font-weight:600;background:var(--surface2);border-radius:6px;padding:.05rem .35rem;color:var(--text);}
   #flow-pc-new{margin-top:.4rem;border:none;cursor:pointer;font:inherit;font-weight:600;font-size:.84rem;border-radius:999px;padding:.55rem 1.1rem;background:var(--accent-default);color:var(--accent-text);}
   body.logged-out #flow-pc-empty,html:not(.app-ready) #flow-pc-empty{display:none!important;}
-  html[data-layout="flow"] #fab{display:none!important;}
+  html[data-layout="flow"] #fab{display:flex!important;right:calc(var(--pc-ed) + 2rem)!important;bottom:1.5rem!important;z-index:140!important;}
   html[data-layout="flow"] #app-screen #flow-today{margin-left:200px;padding-top:.47rem;}
 }
 /* Flow na PC + panel Rýchla poznámka vpravo: panel je pravý stĺpec, otvorená poznámka ho prekryje (nič sa neodsúva dvakrát) */
