@@ -482,6 +482,62 @@ class MainActivity : AppCompatActivity() {
             return true
         }
 
+        /** Downloads a Cloudinary image into the app cache; null when the URL is not allowed or the download fails. */
+        private fun fetchCloudinary(name: String, url: String): Pair<java.io.File, String>? {
+            val u = try { Uri.parse(url) } catch (e: Exception) { return null }
+            if (u.scheme != "https" || !(u.host ?: "").endsWith("cloudinary.com")) return null
+            val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").take(80).ifEmpty { "n28-obrazok" }
+            val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+            conn.connectTimeout = 10000; conn.readTimeout = 30000
+            return try {
+                val type = (conn.contentType ?: "image/jpeg").substringBefore(';')
+                val dir = java.io.File(cacheDir, "shared").apply { mkdirs() }
+                val f = java.io.File(dir, safe)
+                conn.inputStream.use { inp -> f.outputStream().use { inp.copyTo(it) } }
+                Pair(f, type)
+            } finally { conn.disconnect() }
+        }
+
+        /** Saves an image attachment into the gallery (Pictures/N28); older Androids get the share sheet. */
+        @JavascriptInterface
+        fun saveImageUrl(name: String, url: String): Boolean {
+            if (Build.VERSION.SDK_INT < 29) return shareUrl(name, url)
+            Thread {
+                val ok = try {
+                    val (f, type) = fetchCloudinary(name, url) ?: throw Exception("url")
+                    val values = ContentValues().apply {
+                        put(MediaStore.Images.Media.DISPLAY_NAME, f.name)
+                        put(MediaStore.Images.Media.MIME_TYPE, if (type.startsWith("image/")) type else "image/jpeg")
+                        put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/N28")
+                    }
+                    val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: throw Exception("insert")
+                    contentResolver.openOutputStream(uri)?.use { out -> f.inputStream().use { it.copyTo(out) } } ?: throw Exception("open")
+                    true
+                } catch (e: Exception) { false }
+                runOnUiThread { Toast.makeText(this@MainActivity, if (ok) "Uložené do Galérie (Pictures/N28)" else "Obrázok sa nepodarilo uložiť", Toast.LENGTH_SHORT).show() }
+            }.start()
+            return true
+        }
+
+        /** Copies an image attachment to the clipboard (as a content URI) so it can be pasted into other apps. */
+        @JavascriptInterface
+        fun copyImageUrl(name: String, url: String): Boolean {
+            Thread {
+                val ok = try {
+                    val (f, _) = fetchCloudinary(name, url) ?: throw Exception("url")
+                    val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", f)
+                    runOnUiThread {
+                        val cm = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                        cm.setPrimaryClip(android.content.ClipData.newUri(contentResolver, f.name, uri))
+                        if (Build.VERSION.SDK_INT < 33) Toast.makeText(this@MainActivity, "Obrázok skopírovaný", Toast.LENGTH_SHORT).show()
+                    }
+                    true
+                } catch (e: Exception) { false }
+                if (!ok) runOnUiThread { Toast.makeText(this@MainActivity, "Obrázok sa nepodarilo skopírovať", Toast.LENGTH_SHORT).show() }
+            }.start()
+            return true
+        }
+
         /** Export files from the web app (blob/data downloads): saved to Downloads, older Androids get the share sheet. */
         @JavascriptInterface
         fun saveFile(name: String, mime: String, base64: String): Boolean {
