@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v195">
+<meta name="n28-build" content="n28-v196">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -1848,6 +1848,7 @@ const tabsModal    = document.getElementById('tabs-modal');
 
 // ─── TOAST ───────────────────────────────────────────────────────────────────
 const _EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u{2705}\u{274C}\u{2728}\u{26A1}\u{FE0F}]+\s*/gu;
+window.n28Toast = (...a) => showToast(...a);
 function showToast(msg, type='info', duration=3500) {
   const t = document.createElement('div');
   t.className = 'toast toast-'+type;
@@ -2515,7 +2516,7 @@ function makeCard(note) {
 
   const imagesHtml = note.images?.length ? `<div class="card-images">${note.images.slice(0,3).map(img=>
     img.type==='image'||!img.type
-      ? `<img class="card-img" src="${img.url}" onclick="event.stopPropagation();window.open('${img.url}','_blank')">`
+      ? `<img class="card-img" src="${img.url}" onclick="event.stopPropagation();n28ImgView('${img.url}')">`
       : `<div class="card-img" style="display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;" onclick="event.stopPropagation();window.open('${img.url}','_blank')">${'<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>'}<span style="font-size:.55rem;color:var(--text2)">${(img.name||'').slice(0,8)}</span></div>`
   ).join('')}${note.images.length>3?`<div class="card-img" style="background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:.75rem;color:var(--text2)">+${note.images.length-3}</div>`:''}</div>` : '';
 
@@ -5910,7 +5911,7 @@ function renderImagePreviews() {
     const item=document.createElement('div'); item.className='preview-item';
     const icon=(img.type==='pdf'||img.type==='file')?'<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>':null;
     if (icon) item.innerHTML=`<div class="file-preview" onclick="window.open('${img.url}','_blank')"><span class="file-icon">${icon}</span><span class="file-name">${(img.name||'').slice(0,12)}</span></div><button class="del-img">×</button>`;
-    else item.innerHTML=`<img src="${img.url}" onclick="window.open('${img.url}','_blank')" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:pointer;"><button class="del-img">×</button>`;
+    else item.innerHTML=`<img src="${img.url}" onclick="n28ImgView('${img.url}')" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:pointer;"><button class="del-img">×</button>`;
     item.querySelector('.del-img').onclick=()=>{pendingImages.splice(i,1);renderImagePreviews();};
     const sv=document.createElement('button'); sv.type='button'; sv.className='save-img'; sv.title='Uložiť / na Disk'; sv.setAttribute('aria-label','Uložiť na Disk');
     sv.innerHTML='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>';
@@ -5997,7 +5998,7 @@ window.n28UploadFiles = n28UploadFiles;
     expandHandle = document.createElement('div');
     expandHandle.className = 'n28-expand-handle';
     expandHandle.textContent = '⤢';
-    expandHandle.onclick = ev => { ev.stopPropagation(); window.open(img.src, '_blank'); };
+    expandHandle.onclick = ev => { ev.stopPropagation(); n28ImgView(img.src); };
     document.body.appendChild(expandHandle);
 
     // zmazať obrázok z poznámky (cez execCommand, aby fungovalo Ctrl+Z)
@@ -10053,6 +10054,66 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && n2
   if(!document.documentElement.classList.contains('n28-solo')) return;
   const m=document.getElementById('modal'); if(!m) return; let was=false;
   new MutationObserver(()=>{ const o=m.classList.contains('open'); if(o) was=true; else if(was) { setTimeout(()=>{ try{ window.close(); }catch(e){} },900); } }).observe(m,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+<script>
+// ═══ Prehliadač obrázka: Uložiť / Kopírovať / Zdieľať (APK natívne, prehliadač cez Web API) ═══
+(function(){
+  const AB = window.AndroidBridge;
+  const showToast = (m, t, d) => { try { (window.n28Toast || function () {})(m, t, d); } catch (e) {} };
+  const st = document.createElement('style');
+  st.textContent = '#n28-iv{position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.92);display:none;flex-direction:column;}'+
+    '#n28-iv.open{display:flex;}'+'body:has(#n28-iv.open) .toast{z-index:100002!important;bottom:8rem!important;}'+
+    '#n28-iv .iv-img{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 56px) 12px 12px;}'+
+    '#n28-iv img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;-webkit-touch-callout:default;user-select:auto;}'+
+    '#n28-iv .iv-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.12);color:#fff;font-size:1.4rem;cursor:pointer;}'+
+    '#n28-iv .iv-bar{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 16px);}'+
+    '#n28-iv .iv-bar button{display:inline-flex;align-items:center;gap:.4rem;border:none;border-radius:999px;padding:.65rem 1.1rem;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;background:rgba(255,255,255,.14);color:#fff;}'+
+    '#n28-iv .iv-bar button:active{background:rgba(255,255,255,.26);}';
+  document.head.appendChild(st);
+  const w = document.createElement('div'); w.id = 'n28-iv'; w.setAttribute('role','dialog'); w.setAttribute('aria-label','Obrázok');
+  w.innerHTML = '<button class="iv-x" type="button" aria-label="Zavrieť">×</button><div class="iv-img"><img alt=""></div>'+
+    '<div class="iv-bar"><button type="button" data-a="save">⬇ Uložiť</button><button type="button" data-a="copy">⧉ Kopírovať</button><button type="button" data-a="share">↗ Zdieľať</button><button type="button" data-a="open">Otvoriť</button></div>';
+  document.body.appendChild(w);
+  const im = w.querySelector('img'); let url = '';
+  const nameOf = u => { try { const n = decodeURIComponent(new URL(u).pathname.split('/').pop() || ''); return /\.\w{2,5}$/.test(n) ? n : (n || 'obrazok') + '.jpg'; } catch (e) { return 'obrazok.jpg'; } };
+  const close = () => { w.classList.remove('open'); im.removeAttribute('src'); };
+  window.n28ImgView = u => { if (!u) return; url = u; im.src = u; w.classList.add('open'); };
+  w.querySelector('.iv-x').onclick = close;
+  w.addEventListener('click', e => { if (e.target === w || e.target.classList.contains('iv-img')) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && w.classList.contains('open')) { e.stopPropagation(); close(); } }, true);
+  const blob = async () => { const r = await fetch(url, { mode: 'cors' }); if (!r.ok) throw new Error(r.status); return r.blob(); };
+  const toPng = b => new Promise((res, rej) => { if (b.type === 'image/png') return res(b); const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); c.toBlob(x => x ? res(x) : rej(new Error('png')), 'image/png'); }; i.onerror = rej; i.src = URL.createObjectURL(b); });
+  w.querySelector('.iv-bar').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-a]'); if (!b || !url) return;
+    const a = b.dataset.a, name = nameOf(url), cloud = /^https:\/\/[^/]*cloudinary\.com\//.test(url);
+    try {
+      if (a === 'open') { window.open(url, '_blank'); return; }
+      if (AB && cloud) {
+        if (a === 'save' && AB.saveImageUrl) { AB.saveImageUrl(name, url); return; }
+        if (a === 'copy' && AB.copyImageUrl) { AB.copyImageUrl(name, url); return; }
+        if (a === 'share' && AB.shareUrl) { AB.shareUrl(name, url); return; }
+        if (a !== 'copy' && AB.shareUrl) { AB.shareUrl(name, url); showToast('Aktualizuj appku pre priame uloženie', 'info', 2500); return; }
+      }
+      if (a === 'save') {
+        const bl = await blob(), h = URL.createObjectURL(bl), l = document.createElement('a');
+        l.href = h; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(h), 4000);
+        showToast('⬇ Ukladám ' + name, 'ok');
+      } else if (a === 'copy') {
+        if (!navigator.clipboard || !window.ClipboardItem) throw new Error('clip');
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob().then(toPng) })]);
+        showToast('⧉ Obrázok skopírovaný', 'ok');
+      } else if (a === 'share') {
+        const bl = await blob(), f = new File([bl], name, { type: bl.type || 'image/jpeg' });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: name });
+        else if (navigator.share) await navigator.share({ url, title: name });
+        else { await navigator.clipboard.writeText(url); showToast('Odkaz skopírovaný', 'ok'); }
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      showToast(a === 'copy' ? 'Kopírovanie obrázka tu nie je podporované – použi Uložiť' : 'Nepodarilo sa: ' + (err && err.message || err), 'warn', 3500);
+    }
+  });
 })();
 </script>
 </body>
