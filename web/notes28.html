@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v199">
+<meta name="n28-build" content="n28-v200">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -1120,6 +1120,8 @@ html[data-layout="flow"] #notes-grid.ft-anim .note-card:nth-child(n+6){animation
   body.logged-out #flow-pc-empty,html:not(.app-ready) #flow-pc-empty{display:none!important;}
   html[data-layout="flow"] #fab{display:flex!important;right:calc(var(--pc-ed) + 2rem)!important;bottom:1.5rem!important;z-index:140!important;}
   html[data-layout="flow"] #app-screen #flow-today{margin-left:200px;padding-top:.47rem;}
+  /* ukotvený editor: hlavička splynie s rámom (žiadny box v boxe) */
+  html[data-layout="flow"] #modal.open .modal-chrome:not(.chrome-minimal){top:0!important;left:0!important;right:0!important;border-radius:24px 24px 0 0!important;box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--text) 7%,transparent)!important;}
 }
 /* Flow na PC + panel Rýchla poznámka vpravo: panel je pravý stĺpec, otvorená poznámka ho prekryje (nič sa neodsúva dvakrát) */
 @media(min-width:1100px){
@@ -1128,6 +1130,7 @@ html[data-layout="flow"] #notes-grid.ft-anim .note-card:nth-child(n+6){animation
   html[data-layout="flow"] body.n28-sp-on #n28-scratch{width:var(--pc-ed)!important;}
   html[data-layout="flow"] body.n28-sp-on #flow-pc-empty{display:none!important;}
   html[data-layout="flow"] #modal.open{z-index:260!important;}
+  html[data-layout="flow"] body.n28-sp-on:has(#modal.open) #n28-scratch{visibility:hidden!important;}
 }
 </style>
 <style id="n28-theme-cartoon">
