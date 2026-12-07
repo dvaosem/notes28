@@ -45,6 +45,13 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
+            <!-- Odkazy na zdieľané poznámky (dvaosem.com/notes28.html?join=…) otvára priamo appka (App Links, overené cez assetlinks.json) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="dvaosem.com" android:path="/notes28.html"/>
+            </intent-filter>
             <!-- Share a link from the browser into the "Linky" note -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND"/>
