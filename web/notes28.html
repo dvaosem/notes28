@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v201">
+<meta name="n28-build" content="n28-v202">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -2128,9 +2128,12 @@ async function createSharedTab(name, extra) {
 }
 
 async function joinSharedTab(shareId) {
+  // najprv sa pridaj medzi členov (pravidlá môžu čítanie povoliť až členom), potom načítaj
+  let addErr = null;
+  try { await updateDoc(sharedTabRef(shareId), { members: arrayUnion(currentUser.uid) }); } catch (e) { addErr = e; }
   const snap = await getDoc(sharedTabRef(shareId));
   if (!snap.exists()) return false;
-  await updateDoc(sharedTabRef(shareId), { members: arrayUnion(currentUser.uid) });
+  if (addErr) await updateDoc(sharedTabRef(shareId), { members: arrayUnion(currentUser.uid) });
   return snap.data().name;
 }
 
@@ -2159,7 +2162,7 @@ function subscribeSharedTabs() {
       const unsub = onSnapshot(query(sharedNotesRef(id), orderBy('createdAt','desc')), nSnap => {
         sharedNotes[id] = nSnap.docs.map(d=>({id:d.id,_shareId:id,...d.data()}));
         renderNotes(); n28OnRemote(sharedNotes[id]);
-      });
+      }, err => { console.warn('shared notes', id, err); showToast('❌ Zdieľané poznámky: ' + (err.code || err.message), 'warn', 6000); });
       unsubShared.push(unsub);
     });
     renderTabs(); renderNotes();
@@ -2174,8 +2177,9 @@ function checkJoinInvite() {
   window.history.replaceState({}, '', window.location.pathname);
   setTimeout(async () => {
     let name = false;
-    try { name = await joinSharedTab(joinId); } catch (e) {}
-    if (!name) { showToast(sn ? 'Zdieľaná poznámka nebola nájdená (možno zdieľanie zrušili).' : 'Záložka nebola nájdená.','warn',4000); return; }
+    let jerr = '';
+    try { name = await joinSharedTab(joinId); } catch (e) { jerr = (e && (e.code || e.message)) || String(e); console.warn('join', e); }
+    if (!name) { showToast((sn ? 'Zdieľaná poznámka nebola nájdená' : 'Záložka nebola nájdená') + (jerr ? ' (' + jerr + ')' : ' (možno zdieľanie zrušili)'), 'warn', 7000); return; }
     if (!sn) { showToast('Bol si pridaný do zdieľanej záložky "'+name+'"!','info'); return; }
     // otvor zdieľanú poznámku hneď, ako sa načíta
     for (let i = 0; i < 40; i++) {
@@ -2189,6 +2193,7 @@ function checkJoinInvite() {
       await new Promise(r => setTimeout(r, 300));
     }
     currentTab = 'shared:' + joinId; activeShareId = joinId; renderTabs(); renderFolderBar(); renderNotes();
+    showToast('Pridaný do „' + name + '“, ale poznámka sa nenačítala – skús obnoviť', 'warn', 6000);
   }, 1200);
 }
 
