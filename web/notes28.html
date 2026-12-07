@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v196">
+<meta name="n28-build" content="n28-v197">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -1373,6 +1373,7 @@ html[data-layout="flow"] #notes-grid.ft-anim .note-card:nth-child(n+6){animation
             <hr style="border:none;border-top:1px solid var(--border);margin:.3rem 0;">
             <button id="modal-ai" class="more-menu-item"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-right:.4rem;vertical-align:-2px;"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>AI úprava</button>
             <button id="modal-duplicate" class="more-menu-item"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-right:.4rem;vertical-align:-2px;"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Duplikovať</button>
+            <button id="modal-collab" class="more-menu-item" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-right:.4rem;flex-shrink:0"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>Zdieľať na úpravu</button>
             <button id="modal-popout" class="more-menu-item"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-right:.4rem;vertical-align:-2px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>Otvoriť v novom okne</button>
             <button id="modal-history" class="more-menu-item"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-right:.4rem;vertical-align:-2px;"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>História verzií</button>
             <button id="modal-lock" class="more-menu-item"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-right:.4rem;vertical-align:-2px;"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Zamknúť poznámku</button>
@@ -1937,10 +1938,11 @@ async function shareOrCopy(text, title) {
   showToast('Skopírované!','info');
 }
 
-async function shareInviteLink(url, tabName) {
-  try { if (window.AndroidBridge && AndroidBridge.shareText && AndroidBridge.shareText('N28 – '+tabName, 'Pripoj sa k zdieľanej záložke "'+tabName+'":\n'+url)) return; } catch (e) {}
+async function shareInviteLink(url, tabName, isNote) {
+  const msg = isNote ? 'Upravuj so mnou poznámku "'+tabName+'" v N28:' : 'Pripoj sa k zdieľanej záložke "'+tabName+'":';
+  try { if (window.AndroidBridge && AndroidBridge.shareText && AndroidBridge.shareText('N28 – '+tabName, msg+'\n'+url)) return; } catch (e) {}
   if (navigator.share) {
-    try { await navigator.share({ title: 'N28 – '+tabName, text: 'Pripoj sa k zdieľanej záložke "'+tabName+'":', url }); return; } catch(e) { if (e.name==='AbortError') return; }
+    try { await navigator.share({ title: 'N28 – '+tabName, text: msg, url }); return; } catch(e) { if (e.name==='AbortError') return; }
   }
   await copyToClipboard(url, null);
   showToast('Link skopírovaný do schránky','ok');
@@ -2110,10 +2112,10 @@ async function deleteFolder(tab, name) {
 function sharedTabRef(id) { return doc(db,'sharedTabs',id); }
 function sharedNotesRef(id) { return collection(db,'sharedTabs',id,'notes'); }
 
-async function createSharedTab(name) {
+async function createSharedTab(name, extra) {
   const ref = await addDoc(collection(db,'sharedTabs'), {
     name, ownerId: currentUser.uid, ownerEmail: currentUser.email,
-    members: [currentUser.uid], createdAt: serverTimestamp()
+    members: [currentUser.uid], createdAt: serverTimestamp(), ...(extra||{})
   });
   return ref.id;
 }
@@ -2160,14 +2162,27 @@ function subscribeSharedTabs() {
 
 function checkJoinInvite() {
   const params = new URLSearchParams(window.location.search);
-  const joinId = params.get('join');
+  const joinId = params.get('join'), sn = params.get('sn');
   if (!joinId) return;
   window.history.replaceState({}, '', window.location.pathname);
   setTimeout(async () => {
-    const name = await joinSharedTab(joinId);
-    if (name) showToast('Bol si pridaný do zdieľanej záložky "'+name+'"!','info');
-    else showToast('Záložka nebola nájdená.','info');
-  }, 1500);
+    let name = false;
+    try { name = await joinSharedTab(joinId); } catch (e) {}
+    if (!name) { showToast(sn ? 'Zdieľaná poznámka nebola nájdená (možno zdieľanie zrušili).' : 'Záložka nebola nájdená.','warn',4000); return; }
+    if (!sn) { showToast('Bol si pridaný do zdieľanej záložky "'+name+'"!','info'); return; }
+    // otvor zdieľanú poznámku hneď, ako sa načíta
+    for (let i = 0; i < 40; i++) {
+      const n = (sharedNotes[joinId] || []).find(x => x.id === sn);
+      if (n) {
+        currentTab = 'shared:' + joinId; activeShareId = joinId; activeFolder = null; activeTag = null; activeSmart = null;
+        renderTabs(); renderFolderBar(); renderNotes(); openModal(n);
+        showToast('Zdieľaná poznámka – zmeny vidíte obaja', 'ok');
+        return;
+      }
+      await new Promise(r => setTimeout(r, 300));
+    }
+    currentTab = 'shared:' + joinId; activeShareId = joinId; renderTabs(); renderFolderBar(); renderNotes();
+  }, 1200);
 }
 
 // ─── RENDER TABS ─────────────────────────────────────────────────────────────
@@ -2816,6 +2831,39 @@ document.getElementById('modal-popout').onclick = () => {
   const win = window.open(url, 'n28note-' + editingId, 'popup,width=' + w + ',height=' + h + ',left=' + Math.max(0, screen.availWidth - w - 30) + ',top=30');
   if (!win) { showToast('Prehliadač zablokoval nové okno – povoľ vyskakovacie okná', 'warn', 4000); return; }
   closeModal();
+};
+
+// ─── ZDIEĽAŤ NA ÚPRAVU (jedna poznámka = vlastný zdieľaný priestor + odkaz) ───
+const n28CollabUrl = (shareId, noteId) => location.origin + location.pathname + '?join=' + encodeURIComponent(shareId) + (noteId ? '&sn=' + encodeURIComponent(noteId) : '');
+document.getElementById('modal-collab').onclick = async () => {
+  moreMenu.style.display = 'none';
+  if (!editingId) { showToast('Najprv niečo napíš', 'warn'); return; }
+  if (activeShareId) {   // už zdieľaná → len poslať odkaz ďalšiemu
+    const st = sharedTabs.find(t => t.id === activeShareId);
+    shareInviteLink(n28CollabUrl(activeShareId, editingId), (inputTitle.value.trim() || st?.name || 'Poznámka'), true);
+    return;
+  }
+  if (editingId === QUICKNOTE_ID || editingId === WIDGETNOTE_ID) { showToast('Rýchlu poznámku nemožno zdieľať na úpravu', 'warn'); return; }
+  const id0 = editingId, cur = notes.find(n => n.id === id0);
+  if ((cur && cur.enc) || n28Keys.has(id0)) { showToast('Poznámka chránená heslom sa nedá zdieľať', 'warn'); return; }
+  if (!navigator.onLine) { showToast('Na zdieľanie treba internet', 'warn'); return; }
+  if (!confirm('Zdieľať poznámku na úpravu?\n\nPresunie sa do zdieľaného priestoru a dostaneš odkaz na poslanie. Kto ho otvorí (s účtom v N28), môže ju upravovať. Pôvodná ostane 30 dní v koši.')) return;
+  try {
+    await flushAndClose();
+    const snap = await getDoc(doc(db, 'users', currentUser.uid, 'notes', id0));
+    if (!snap.exists()) throw new Error('Poznámka sa nenašla');
+    const n = snap.data(), title = (n.title || '').trim() || 'Zdieľaná poznámka';
+    showToast('Zdieľam…', 'info', 1500);
+    const shareId = await createSharedTab(title, { single: true });
+    const nref = doc(sharedNotesRef(shareId));
+    await setDoc(nref, { title: n.title || '', content: n.content || '', images: n.images || [], color: n.color || null,
+      dueDate: n.dueDate || null, dueTime: n.dueTime || null, dueDone: !!n.dueDone, folder: null,
+      authorEmail: currentUser.email, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    await updateDoc(doc(db, 'users', currentUser.uid, 'notes', id0), { _trash: true, _trashedAt: serverTimestamp(), _origTab: n.tab || '' });
+    currentTab = 'shared:' + shareId; activeShareId = shareId; activeFolder = null; activeTag = null; activeSmart = null;
+    renderTabs(); renderFolderBar(); renderNotes();
+    await shareInviteLink(n28CollabUrl(shareId, nref.id), title, true);
+  } catch (e) { showToast('❌ Zdieľanie zlyhalo: ' + (e.message || e), 'warn', 4500); }
 };
 
 // Debounce — "Všetko" už nie je orezané na 5 kariet, takže render na každý
