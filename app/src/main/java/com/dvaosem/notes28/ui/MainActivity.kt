@@ -154,8 +154,9 @@ class MainActivity : AppCompatActivity() {
         })
 
         extractShare(intent)
-        val url = startUrlFor(intent)
-        val hasLaunch = hasLaunchExtra(intent)
+        val link = viewLink(intent)
+        val url = link ?: startUrlFor(intent)
+        val hasLaunch = link != null || hasLaunchExtra(intent)
         clearLaunchExtras(intent)
         // obnovený stav pouzijeme len ked appku neotvara widget/skratka — inak by sa ticho stratilo, co sa malo otvorit
         if (savedInstanceState != null && !hasLaunch && webView.restoreState(savedInstanceState) != null) return
@@ -180,6 +181,7 @@ class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         extractShare(intent)
+        viewLink(intent)?.let { applyCacheMode(); webView.loadUrl(it); return }
         val fn = launchCall(intent)
         val url = startUrlFor(intent)
         clearLaunchExtras(intent)
@@ -190,6 +192,15 @@ class MainActivity : AppCompatActivity() {
             else js("(function t(n){if(window.${fn.first}){window.${fn.first}(${fn.second})}else if(n>0){setTimeout(function(){t(n-1)},300)}})(40)")
         }
         if (pageLoaded) deliverShare()
+    }
+
+    /** An opened dvaosem.com/notes28.html link (e.g. a shared-note invite); consumed so it is not reloaded later. */
+    private fun viewLink(i: Intent?): String? {
+        if (i == null || i.action != Intent.ACTION_VIEW) return null
+        val u = i.data ?: return null
+        if (u.scheme != "https" || u.host != "dvaosem.com" || u.path != "/notes28.html") return null
+        i.action = null; i.data = null
+        return u.toString()
     }
 
     private fun hasLaunchExtra(i: Intent?): Boolean = i != null && (
@@ -246,6 +257,20 @@ class MainActivity : AppCompatActivity() {
     }
 
     inner class AndroidBridge {
+
+        /** Opens Android's "Open by default" page for this app (to allow opening dvaosem.com links in N28). */
+        @JavascriptInterface
+        fun openLinkSettings() {
+            runOnUiThread {
+                try {
+                    val i = if (Build.VERSION.SDK_INT >= 31) Intent(android.provider.Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS, Uri.parse("package:$packageName"))
+                            else Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+                    startActivity(i)
+                } catch (e: Exception) {
+                    try { startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) } catch (_: Exception) {}
+                }
+            }
+        }
 
         /** Fingerprint/face unlock for password-protected notes (passwords kept in the Android Keystore). */
         @JavascriptInterface
