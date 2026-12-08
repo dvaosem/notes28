@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v208">
+<meta name="n28-build" content="n28-v209">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -1149,6 +1149,11 @@ html[data-layout="flow"] #notes-grid.ft-anim .note-card:nth-child(n+6){animation
   html[data-layout="flow"] #modal.open{z-index:260!important;}
   html[data-layout="flow"] body.n28-sp-on:has(#modal.open) #n28-scratch{visibility:hidden!important;}
 }
+</style>
+<style id="n28-card-tint">
+/* farba poznámky podfarbí celú kartu (v209) — vrstva cez pozadie témy, funguje vo všetkých témach */
+html body .note-card.card-tint{background-image:linear-gradient(color-mix(in srgb,var(--nc) 22%,transparent),color-mix(in srgb,var(--nc) 22%,transparent))!important;}
+html[data-theme="light"] body .note-card.card-tint,html[data-theme="sage"] body .note-card.card-tint,html[data-theme="cartoon"] body .note-card.card-tint{background-image:linear-gradient(color-mix(in srgb,var(--nc) 30%,transparent),color-mix(in srgb,var(--nc) 30%,transparent))!important;}
 </style>
 <style id="n28-theme-cartoon">
 /* ═══ Téma Cartoon: hrubé obrysy, plné posunuté tiene, pastelové farby (v186) ═══ */
@@ -2528,6 +2533,7 @@ function makeCard(note) {
   card.dataset.id = note.id;
   card.draggable = true;
   card.style.setProperty('--accent', getCardAccent(note));
+  if (note.color) { card.classList.add('card-tint'); card.style.setProperty('--nc', note.color); }  // vlastná farba poznámky → podfarbená karta (ako Keep)
   card.ondragstart = e => { e.dataTransfer.setData('noteId',note.id); card.style.opacity='.5'; };
   card.ondragend = () => card.style.opacity='';
 
