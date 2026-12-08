@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v205">
+<meta name="n28-build" content="n28-v206">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -1563,6 +1563,10 @@ html[data-layout="flow"] #notes-grid.ft-anim .note-card:nth-child(n+6){animation
         <label class="set-row" id="set-scratch-row">
           <span class="set-t">Rýchla poznámka (panel vpravo)<small class="set-d">Trvalý panel vpravo na veľkej obrazovke – tá istá poznámka ako ⚡ Rýchla, synchronizovaná s mobilom</small></span>
           <input type="checkbox" id="set-scratch" class="n28-sw">
+        </label>
+        <label class="set-row" id="set-tabsah-row">
+          <span class="set-t">Skrývať panel záložiek<small class="set-d">Na PC sa ľavý panel schová k okraju, ukáže sa po prejdení myšou</small></span>
+          <input type="checkbox" id="set-tabsah" class="n28-sw">
         </label>
       </section>
 
@@ -10247,6 +10251,49 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && n2
 // APK: nastavenie otvárania odkazov dvaosem.com v appke
 (function(){ const AB=window.AndroidBridge, r=document.getElementById('android-links-row'), b=document.getElementById('android-links-btn');
   if(!AB||!r||!b||typeof AB.openLinkSettings!=='function') return; r.style.display=''; b.onclick=()=>{ try{ AB.openLinkSettings(); }catch(e){} }; })();
+</script>
+<script>
+/* ═══ Masonry: karty vyplnia prázdne miesta (ako Keep) — poradie ostáva zľava doprava (v206) ═══ */
+(function(){
+  const g=document.getElementById('notes-grid'); if(!g||!window.ResizeObserver) return;
+  const st=document.createElement('style');
+  st.textContent='html body #notes-grid.n28-masonry,html[data-layout] body #notes-grid.n28-masonry{grid-auto-rows:1px!important;row-gap:0!important;align-items:start!important;}#notes-grid.n28-masonry>*{align-self:start;margin-top:0!important;margin-bottom:0!important;}';
+  document.head.appendChild(st);
+  let raf=0;
+  const on=()=>!g.classList.contains('list-view')&&getComputedStyle(g).display==='grid'&&getComputedStyle(g).gridTemplateColumns.split(' ').length>1;
+  const layout=()=>{ raf=0;
+    const kids=[...g.children];
+    if(!on()){ if(g.classList.contains('n28-masonry')){ g.classList.remove('n28-masonry'); kids.forEach(k=>k.style.gridRowEnd=''); } return; }
+    g.classList.add('n28-masonry');
+    const gap=parseFloat(getComputedStyle(g).columnGap)||8;
+    const h=kids.map(k=>k.getBoundingClientRect().height);
+    kids.forEach((k,i)=>{ const v='span '+Math.max(1,Math.ceil(h[i]+gap)); if(k.style.gridRowEnd!==v) k.style.gridRowEnd=v; });
+  };
+  const req=()=>{ if(!raf) raf=requestAnimationFrame(layout); };
+  const ro=new ResizeObserver(req);
+  const watch=()=>{ ro.disconnect(); ro.observe(g); [...g.children].forEach(k=>ro.observe(k)); req(); };
+  new MutationObserver(watch).observe(g,{childList:true});
+  new MutationObserver(req).observe(g,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('resize',req);
+  watch();
+})();
+</script>
+<script>
+/* ═══ Automaticky skrývaný panel záložiek na PC (v206) ═══ */
+(function(){
+  const K='n28-tabs-autohide', h=document.documentElement;
+  let on=false; try{ on=localStorage.getItem(K)==='1'; }catch(e){}
+  h.classList.toggle('n28-tabs-ah',on);
+  const st=document.createElement('style');
+  st.textContent='@media(min-width:1000px){'+
+   'html.n28-tabs-ah #app-screen .tabs-bar{left:0!important;border-top-left-radius:0!important;border-bottom-left-radius:0!important;transform:translateX(calc(-100% + 12px));opacity:.55;transition:transform .2s ease,opacity .2s ease,box-shadow .2s ease;z-index:150;}'+
+   'html.n28-tabs-ah #app-screen .tabs-bar:hover,html.n28-tabs-ah #app-screen .tabs-bar:focus-within{transform:none;opacity:1;box-shadow:0 12px 40px rgba(0,0,0,.45);}'+
+   'html.n28-tabs-ah #app-screen #tag-bar,html.n28-tabs-ah #app-screen #folder-bar,html.n28-tabs-ah #app-screen #notes-grid,html.n28-tabs-ah #app-screen #bulk-bar,html.n28-tabs-ah[data-layout="flow"] #app-screen #flow-today{margin-left:14px!important;}'+
+   '}';
+  document.head.appendChild(st);
+  const cb=document.getElementById('set-tabsah');
+  if(cb){ cb.checked=on; cb.onchange=()=>{ on=cb.checked; h.classList.toggle('n28-tabs-ah',on); try{ localStorage.setItem(K,on?'1':'0'); }catch(e){} }; }
+})();
 </script>
 </body>
 </html>
