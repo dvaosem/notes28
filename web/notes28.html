@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v204">
+<meta name="n28-build" content="n28-v205">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -4471,7 +4471,9 @@ function closeModal(fromPop=false) {
   // reset focus mode
   if (_focusMode) { _focusMode=false; document.getElementById('modal-focus-icon').innerHTML=ICON_MAXIMIZE; document.getElementById('modal-focus-label').textContent='Fokus režim'; document.getElementById('modal-focus-btn').title='Fokus režim'; document.querySelector('.modal-toolbar').style.display=''; document.querySelectorAll('.modal-body div').forEach(el=>el.style.display=''); }
   // back-gesto: ak sme pushli stav a zatvárame tlačidlom/uložením, vyhoď ho z histórie
-  if (_modalPushed && !fromPop) { _modalPushed = false; try { history.back(); } catch(_) {} }
+  // 'switch' = hneď sa otvorí iná poznámka: stav v histórii nechaj (inak asynchrónny back() zavrie tú novú)
+  if (fromPop === 'switch') { /* _modalPushed ostáva */ }
+  else if (_modalPushed && !fromPop) { _modalPushed = false; try { history.back(); } catch(_) {} }
   else _modalPushed = false;
   // čo čakalo vo fronte widgetu, kým bola otvorená poznámka Widget, sa zapíše teraz
   setTimeout(() => { try { flushAndroidInbox(); } catch (e) {} }, 600);
@@ -8550,7 +8552,7 @@ function addResurface() {
     if(e.target.closest('button.card-map,.order-btn,.ft-cb')) return;
     e.stopPropagation(); e.preventDefault();
     const id=t.dataset.id||t.dataset.open||'';
-    flushAndClose().then(()=>{
+    flushAndClose('switch').then(()=>{
       // zoznam sa po zatvorení prekreslí → pôvodný prvok už neexistuje; otvor poznámku priamo podľa id
       const n=id&&notes.find(x=>x.id===id);
       if(n&&currentTab!==TRASH_TAB&&!bulkMode){ openModal(n); return; }
