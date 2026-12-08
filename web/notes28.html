@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v203">
+<meta name="n28-build" content="n28-v204">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -459,7 +459,24 @@ select.meta-pill{width:auto;max-width:80px;text-overflow:ellipsis;}
 .meta-pill.pill-icon .pill-val:not(:empty){margin-left:.3rem;}
 .meta-pill.pill-icon:has(.pill-val:not(:empty)){width:auto;padding:0 .55rem 0 .45rem;}
 .meta-pill.pill-icon.has-val{width:auto;padding:0 .55rem 0 .45rem;}
-#images-preview{display:flex;flex-wrap:wrap;gap:.5rem;padding:.2rem 0;}
+#modal-att{position:relative;overflow:visible!important;}
+#modal-att .att-n{position:absolute;top:-2px;right:-2px;min-width:16px;height:16px;padding:0 3px;border-radius:999px;background:var(--accent-default);color:var(--accent-text);font-size:.62rem;font-weight:700;line-height:16px;text-align:center;box-sizing:border-box;}
+#att-sheet{position:absolute;left:.6rem;right:.6rem;top:calc(var(--chrome-h,56px) + .9rem);max-height:min(60vh,460px);overflow:auto;z-index:12;background:var(--surface2);border:1px solid var(--border);border-radius:16px;box-shadow:0 12px 36px rgba(0,0,0,.35);padding:.6rem;}
+#att-sheet[hidden]{display:none;}
+#att-sheet .att-head{display:flex;align-items:center;gap:.5rem;padding:.1rem .2rem .5rem;}
+#att-sheet .att-head b{flex:1;font-size:.9rem;}
+#att-add{border:none;cursor:pointer;font:inherit;font-weight:600;font-size:.78rem;border-radius:999px;padding:.35rem .8rem;background:var(--accent-default);color:var(--accent-text);}
+#images-preview{display:flex;flex-direction:column;gap:.35rem;}
+#images-preview .att-row{display:flex;align-items:center;gap:.6rem;padding:.35rem;border-radius:10px;background:var(--surface);}
+#images-preview .att-th{width:44px;height:44px;flex:0 0 44px;border-radius:8px;object-fit:cover;background:var(--surface2);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);border:1px solid var(--border);}
+#images-preview .att-th svg{width:20px;height:20px;}
+#images-preview .att-nm{flex:1;min-width:0;font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;}
+#images-preview .att-b{border:none;background:none;color:var(--text2);cursor:pointer;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0;}
+#images-preview .att-b:hover{background:var(--surface2);color:var(--text);}
+#images-preview .att-b.del:hover{color:#ef4444;}
+#images-preview .att-b svg{width:16px;height:16px;}
+.card-att{display:inline-flex;width:max-content;align-items:center;gap:.2rem;align-self:flex-start;margin-top:.25rem;font-size:.7rem;color:var(--text2);background:var(--surface2);border-radius:999px;padding:.12rem .45rem;}
+.card-att svg{width:12px;height:12px;}
 .preview-item{position:relative;}
 .preview-item img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--border);}
 .del-img{position:absolute;top:-5px;right:-5px;width:18px;height:18px;background:#ef4444;color:#fff;border:none;border-radius:50%;font-size:.7rem;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;}
@@ -1365,6 +1382,7 @@ html[data-layout="flow"] #notes-grid.ft-anim .note-card:nth-child(n+6){animation
     <div class="modal-header" style="padding:.7rem 1rem;">
       <input id="input-title" type="text" placeholder="Nadpis…" style="flex:1;background:none;border:none;outline:none;font-family:var(--font-head);font-size:1.05rem;font-weight:700;color:var(--text);">
       <div style="display:flex;margin-left:auto;align-items:center;gap:.3rem;flex-shrink:0;">
+        <button id="modal-att" class="modal-icon-btn" type="button" title="Prílohy" aria-label="Prílohy" style="display:none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><span class="att-n"></span></button>
         <button id="modal-expand" class="modal-icon-btn" type="button" title="Zväčšiť editor" aria-label="Zväčšiť editor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
         <button id="modal-del-quick" class="modal-icon-btn" type="button" title="Zmazať" aria-label="Zmazať poznámku" style="display:none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
         <div style="position:relative;">
@@ -1390,11 +1408,11 @@ html[data-layout="flow"] #notes-grid.ft-anim .note-card:nth-child(n+6){animation
       </div>
     </div>
     </div><!-- /.modal-chrome -->
+    <div id="att-sheet" hidden><div class="att-head"><b>Prílohy <span id="att-count"></span></b><button type="button" id="att-add">+ Pridať</button><button type="button" class="modal-icon-btn" id="att-x" aria-label="Zavrieť prílohy">×</button></div><div id="images-preview"></div></div>
     <div class="modal-body" style="padding:.5rem .9rem;gap:.4rem;">
       <div id="editor" contenteditable="true" data-placeholder="Obsah poznámky…"></div>
       <div id="word-counter" style="font-size:.68rem;color:var(--text2);text-align:right;padding:.1rem 0;opacity:.6;">0 slov</div>
       <div id="backlinks"></div>
-      <div id="images-preview"></div>
       <div id="input-color" style="display:none;"></div>
     </div>
     <div class="modal-toolbar kb-toolbar">
@@ -2543,11 +2561,12 @@ function makeCard(note) {
   else metaRight=`<span class="card-order-btns"><button class="order-btn up-btn">↑</button><button class="order-btn down-btn">↓</button></span>`;
   const folderBadge = (note.folder && currentTab!==TRASH_TAB && currentTab!==LAST_TAB && !activeShareId && !activeFolder) ? `<span class="card-tab-badge" style="opacity:.7">${escHtml(note.folder)}</span>` : '';
 
-  const imagesHtml = note.images?.length ? `<div class="card-images">${note.images.slice(0,3).map(img=>
-    img.type==='image'||!img.type
-      ? `<img class="card-img" src="${img.url}" onclick="event.stopPropagation();n28ImgView('${img.url}')">`
-      : `<div class="card-img" style="display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;" onclick="event.stopPropagation();window.open('${img.url}','_blank')">${'<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>'}<span style="font-size:.55rem;color:var(--text2)">${(img.name||'').slice(0,8)}</span></div>`
-  ).join('')}${note.images.length>3?`<div class="card-img" style="background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:.75rem;color:var(--text2)">+${note.images.length-3}</div>`:''}</div>` : '';
+  const imagesHtml = (() => { const L=note.images||[]; if (!L.length) return '';
+    const im=L.find(x=>x.type==='image'||!x.type);
+    const cover=im?`<img class="card-img" src="${im.url}" onclick="event.stopPropagation();n28ImgView('${im.url}')">`:'';
+    const chip=(L.length>1||!im)?`<span class="card-att" title="Prílohy: ${L.length}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>${L.length}</span>`:'';
+    return `<div class="card-images" style="align-items:flex-end">${cover}${chip}</div>`; })();
+  const attChip = note.images?.length ? `<span class="card-att" title="Prílohy: ${note.images.length}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>${note.images.length}</span>` : '';
 
   const metaHtml = _compact
     ? ((dueStr || currentTab===LAST_TAB) ? `<div class="card-meta">${dueStr?`<span class="card-due ${isOverdue?'overdue':''}">${isOverdue?'⚠ ':''}${dueStr}</span>`:'<span></span>'}${currentTab===LAST_TAB?metaRight:''}</div>` : '')
@@ -2567,7 +2586,7 @@ function makeCard(note) {
       ${note.title?`<div class="card-title">${escHtml(note.title)}</div>`:''}
       <div class="card-content">${linkify(cardContentPreview(note.content||''))}</div>
       ${_addrChip}
-      ${_compact?'':imagesHtml}
+      ${_compact?attChip:imagesHtml}
       ${metaHtml}
     </div>`;
 
@@ -5974,19 +5993,34 @@ document.getElementById('modal-export-word').onclick = () => {
 function renderImagePreviews() {
   const preview=document.getElementById('images-preview');
   preview.innerHTML='';
+  const n=pendingImages.length, btn=document.getElementById('modal-att');
+  if (btn) { btn.style.display=n?'':'none'; btn.querySelector('.att-n').textContent=n||''; }
+  document.getElementById('att-count').textContent=n?'('+n+')':'';
+  if (!n) document.getElementById('att-sheet').hidden=true;
+  const open=img=>{ if (img.type==='image'||!img.type) n28ImgView(img.url); else window.open(img.url,'_blank'); };
   pendingImages.forEach((img,i)=>{
-    const item=document.createElement('div'); item.className='preview-item';
-    const icon=(img.type==='pdf'||img.type==='file')?'<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>':null;
-    if (icon) item.innerHTML=`<div class="file-preview" onclick="window.open('${img.url}','_blank')"><span class="file-icon">${icon}</span><span class="file-name">${(img.name||'').slice(0,12)}</span></div><button class="del-img">×</button>`;
-    else item.innerHTML=`<img src="${img.url}" onclick="n28ImgView('${img.url}')" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:pointer;"><button class="del-img">×</button>`;
-    item.querySelector('.del-img').onclick=()=>{pendingImages.splice(i,1);renderImagePreviews();};
-    const sv=document.createElement('button'); sv.type='button'; sv.className='save-img'; sv.title='Uložiť / na Disk'; sv.setAttribute('aria-label','Uložiť na Disk');
-    sv.innerHTML='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>';
+    const isImg=img.type==='image'||!img.type;
+    const row=document.createElement('div'); row.className='att-row';
+    const th=isImg?document.createElement('img'):document.createElement('span');
+    th.className='att-th'; if (isImg) { th.src=img.url; th.alt=''; } else th.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>';
+    const nm=document.createElement('span'); nm.className='att-nm'; nm.textContent=img.name||(isImg?'Obrázok':'Súbor'); nm.title=nm.textContent;
+    th.onclick=nm.onclick=()=>open(img);
+    const sv=document.createElement('button'); sv.type='button'; sv.className='att-b'; sv.title='Uložiť'; sv.setAttribute('aria-label','Uložiť');
+    sv.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>';
     sv.onclick=e=>{ e.stopPropagation(); n28SaveFile(img); };
-    item.appendChild(sv);
-    preview.appendChild(item);
+    const del=document.createElement('button'); del.type='button'; del.className='att-b del'; del.title='Odstrániť'; del.setAttribute('aria-label','Odstrániť prílohu');
+    del.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>';
+    del.onclick=e=>{ e.stopPropagation(); if (!confirm('Odstrániť prílohu „'+(img.name||'príloha')+'“?')) return; pendingImages.splice(i,1); renderImagePreviews(); try { scheduleAutosave(); } catch (_) {} };
+    row.append(th,nm,sv,del); preview.appendChild(row);
   });
 }
+(function(){
+  const sh=document.getElementById('att-sheet');
+  document.getElementById('modal-att').onclick=e=>{ e.stopPropagation(); sh.hidden=!sh.hidden; };
+  document.getElementById('att-x').onclick=()=>{ sh.hidden=true; };
+  document.getElementById('att-add').onclick=()=>document.getElementById('img-file-input').click();
+  new MutationObserver(()=>{ if (!modal.classList.contains('open')) sh.hidden=true; }).observe(modal,{attributes:true,attributeFilter:['class']});
+})();
 
 document.getElementById('img-file-input').onchange = e => { const f=[...e.target.files]; e.target.value=''; n28UploadFiles(f); };
 async function n28UploadFiles(files) {
