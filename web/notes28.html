@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v216">
+<meta name="n28-build" content="n28-v217">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -6990,7 +6990,7 @@ onAuthStateChanged(auth, user => {
     stopWordSky();
     userAvatar.src=user.photoURL||''; userAvatar.style.display=user.photoURL?'block':'none';
     if (!_early) subscribeNotes();
-    subscribeTabs(); subscribeSmart(); subscribeSharedTabs(); checkJoinInvite();
+    subscribeTabs(); subscribeSmart(); try { subscribeLkCat(); } catch (e) {} subscribeSharedTabs(); checkJoinInvite();
     requestNotifPermission();
     clearInterval(_notifInterval);
     _notifInterval = setInterval(checkDueNotifications, 60000);
@@ -7103,10 +7103,27 @@ function n28LinkFilterBar(ed) {
   if (!ed._n28lkf) { ed._n28lkf = 1; ed.addEventListener('input', () => { const s2 = document.getElementById('n28-lkf-st'); if (s2 && s2.textContent) { s2.textContent = ''; const b2 = document.getElementById('n28-lkf'); if (b2) b2.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === 0)); } }); }
   apply('');
 }
-try {(function(){ // v216 kategórie odkazov – nastavenia
+// v217 kategórie odkazov – nastavenia + synchronizácia cez Firestore (users/{uid}/meta/linkcats)
+let unsubLkCat = null;
+function n28LkCatApply(txt) {
+  try { if (!txt || txt.trim() === N28_LKCAT_DEF.trim()) localStorage.removeItem('n28-lkcat'); else localStorage.setItem('n28-lkcat', txt); } catch (e) {}
+  _n28LkMap = null;
+  const ta = document.getElementById('set-lkcat'); if (ta && document.activeElement !== ta) ta.value = n28LkCatText();
+}
+function subscribeLkCat() {
+  if (unsubLkCat) unsubLkCat();
+  unsubLkCat = onSnapshot(doc(db, 'users', currentUser.uid, 'meta', 'linkcats'), snap => {
+    if (!snap.exists()) { let loc = null; try { loc = localStorage.getItem('n28-lkcat'); } catch (e) {} if (loc) setDoc(snap.ref, { text: loc }).catch(() => {}); return; }
+    n28LkCatApply(snap.data().text || '');
+  }, err => console.warn('linkcats sync:', err.message));
+}
+try {(function(){
   const ta = document.getElementById('set-lkcat'), rs = document.getElementById('set-lkcat-reset'); if (!ta) return;
   ta.value = n28LkCatText();
-  const save = () => { try { if (ta.value.trim() === N28_LKCAT_DEF.trim() || !ta.value.trim()) localStorage.removeItem('n28-lkcat'); else localStorage.setItem('n28-lkcat', ta.value); } catch (e) {} _n28LkMap = null; };
+  const save = () => {
+    const v = ta.value.trim() ? ta.value : N28_LKCAT_DEF; n28LkCatApply(v);
+    if (currentUser) setDoc(doc(db, 'users', currentUser.uid, 'meta', 'linkcats'), { text: v.trim() === N28_LKCAT_DEF.trim() ? '' : v }).catch(() => showToast('Kategórie sú uložené len v tomto zariadení', 'warn'));
+  };
   ta.addEventListener('change', save);
   rs.addEventListener('click', () => { ta.value = N28_LKCAT_DEF; save(); });
 })();} catch (e) {}
