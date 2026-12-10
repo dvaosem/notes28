@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v215">
+<meta name="n28-build" content="n28-v216">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -1161,7 +1161,14 @@ html[data-theme="light"] body .note-card.card-tint,html[data-theme="sage"] body 
 a.n28-lk{display:block;font-size:0!important;line-height:0!important;color:var(--text)!important;text-decoration:none!important;background:none;border:0;padding:.18rem 0;margin:0;cursor:pointer;max-width:100%;overflow:hidden;}
 a.n28-lk::before{content:attr(data-name);display:block;font-size:.95rem;line-height:1.45;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 a.n28-lk::after{content:attr(data-host) " ↗";display:block;font-size:.74rem;line-height:1.35;font-weight:400;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-a.n28-lk:not([data-host])::after{display:none;}a.n28-lk:not([data-host])::before{content:attr(data-name) " ↗";}
+a.n28-lk:not([data-host])::after{display:none;}a.n28-lk[data-cat]::after{content:attr(data-cat) " · " attr(data-host) " ↗";}
+a.n28-lk[data-cat]:not([data-host])::after{display:block;content:attr(data-cat);}
+#n28-lkf{display:flex;gap:.35rem;overflow-x:auto;scrollbar-width:none;padding:.15rem 0 .35rem;flex:0 0 auto;}
+#n28-lkf::-webkit-scrollbar{display:none;}
+#n28-lkf button{flex:0 0 auto;font:inherit;font-size:.76rem;padding:.25rem .7rem;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;white-space:nowrap;}
+#n28-lkf button.on{background:var(--accent-default);border-color:var(--accent-default);color:var(--accent-text,#fff);}
+#n28-lkf button i{font-style:normal;opacity:.6;margin-left:.3em;}
+a.n28-lk:not([data-host])::before{content:attr(data-name) " ↗";}
 a.n28-lk:not([data-name])::before{content:attr(title);}
 a.n28-lk:hover::before{color:var(--accent-default);}
 #editor div:has(> a.n28-lk){margin:0 0 .25rem;}
@@ -1610,6 +1617,11 @@ a.n28-lk:hover::before{color:var(--accent-default);}
           <span class="set-t">Pripomenúť staršie poznámky<small class="set-d">Raz denne ukáže jednu starú poznámku navrchu</small></span>
           <input type="checkbox" id="set-rem-old" class="n28-sw">
         </label>
+        <div class="set-row" style="flex-direction:column;align-items:stretch;gap:.35rem;">
+          <span class="set-t">Kategórie odkazov<small class="set-d">Odkazy v poznámke sa zatriedia podľa webu. Riadok = „Kategória: web1, web2“</small></span>
+          <textarea id="set-lkcat" rows="7" spellcheck="false" style="width:100%;box-sizing:border-box;font:inherit;font-size:.78rem;padding:.45rem .6rem;border-radius:var(--radius-sm,10px);border:1px solid var(--border);background:var(--surface2);color:var(--text);resize:vertical;"></textarea>
+          <button type="button" id="set-lkcat-reset" style="align-self:flex-start;font-size:.75rem;background:none;border:0;color:var(--text2);text-decoration:underline;cursor:pointer;padding:0;">Obnoviť predvolené</button>
+        </div>
       </details>
       <details class="set-sec set-fold" id="set-cal" name="n28set">
         <summary class="set-h">Kalendáre</summary>
@@ -3180,7 +3192,7 @@ function openModal(note=null) {
   document.querySelector('#modal .modal-chrome').classList.toggle('chrome-minimal', note?.id===QUICKNOTE_ID);
   editor.dataset.placeholder = (note?.id===QUICKNOTE_ID) ? 'Rýchla poznámka…' : 'Obsah poznámky…';
   editor.innerHTML = sanitizeHtml(note?.content||'');
-  try { n28ShortenAnchors(editor); n28GroupLinkDates(editor); } catch (e) {}
+  try { n28ShortenAnchors(editor); n28GroupLinkDates(editor); n28LinkFilterBar(editor); } catch (e) {}
   restoreChecklists();
   updateWordCounter();
   renderBacklinks(note?.id||null);
@@ -7050,6 +7062,54 @@ function n28ShortLink(url) {
     return host + (segs.length || u.search ? ' › …' : '');
   } catch (e) { return null; }
 }
+// kategórie odkazov podľa domény (v216)
+const N28_LKCAT_DEF = 'Pobyty: zlavomat.sk, slevomat.cz, booking.com, airbnb.com, airbnb.sk, megaubytovanie.sk, kamnavylet.sk, travelking.sk, invia.sk, invia.cz, trivago.sk, hotel.cz, e-chalupy.cz, chaty-chalupy.sk\nBazár: bazos.sk, bazos.cz, sbazar.cz, vinted.sk, vinted.cz, aukro.cz, modrykonik.sk\nNákupy: alza.sk, alza.cz, nay.sk, datart.sk, mall.sk, ikea.com, amazon.de, amazon.com, temu.com, aliexpress.com, ebay.com, heureka.sk, notino.sk, mojadm.sk, lidl.sk, kaufland.sk, hornbach.sk, obi.sk\nReality: nehnutelnosti.sk, reality.sk, topreality.sk, sreality.cz, bezrealitky.cz\nRecepty: varecha.pravda.sk, recepty.sk, mojrecept.sk, toprecepty.cz, receptik.sk\nVideo: youtube.com, youtu.be, vimeo.com, tiktok.com\nPráca: github.com, docs.google.com, drive.google.com, notion.so, figma.com, profesia.sk';
+let _n28LkMap = null;
+function n28LkCatText() { try { return localStorage.getItem('n28-lkcat') || N28_LKCAT_DEF; } catch (e) { return N28_LKCAT_DEF; } }
+function n28LinkCat(href) {
+  let h = ''; try { h = new URL(href).hostname.toLowerCase().replace(/^www\./, ''); } catch (e) { return ''; }
+  if (!_n28LkMap) { _n28LkMap = []; n28LkCatText().split(/\n+/).forEach(l => { const i = l.indexOf(':'); if (i < 1) return; const c = l.slice(0, i).trim(); l.slice(i + 1).split(/[,\s]+/).forEach(d => { d = d.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, ''); if (d) _n28LkMap.push([d, c]); }); }); }
+  let best = '', bl = 0;
+  for (const [d, c] of _n28LkMap) if ((h === d || h.endsWith('.' + d)) && d.length > bl) { best = c; bl = d.length; }
+  return best;
+}
+// filter kategórií nad poznámkou (len zobrazenie, do obsahu sa nič neukladá) (v216)
+function n28LinkFilterBar(ed) {
+  let bar = document.getElementById('n28-lkf'), st = document.getElementById('n28-lkf-st');
+  if (!st) { st = document.createElement('style'); st.id = 'n28-lkf-st'; document.head.appendChild(st); }
+  st.textContent = '';
+  const links = [...ed.querySelectorAll('a.n28-lk')], cnt = {};
+  links.forEach(a => { const c = a.dataset.cat || 'Ostatné'; cnt[c] = (cnt[c] || 0) + 1; });
+  const cats = Object.keys(cnt).sort((x, y) => (x === 'Ostatné') - (y === 'Ostatné') || cnt[y] - cnt[x]);
+  if (links.length < 3 || cats.length < 2) { if (bar) bar.remove(); return; }
+  if (!bar) { bar = document.createElement('div'); bar.id = 'n28-lkf'; ed.parentNode.insertBefore(bar, ed); }
+  const apply = f => {
+    bar.querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.c || '') === f));
+    if (!f) { st.textContent = ''; return; }
+    const kids = [...ed.children], hide = [];
+    let hdr = -1, any = false;
+    const flush = () => { if (hdr >= 0 && !any) hide.push(hdr); };
+    kids.forEach((el, i) => {
+      if (el.classList.contains('n28-day')) { flush(); hdr = i; any = false; return; }
+      const ls = el.querySelectorAll('a.n28-lk');
+      if (!ls.length) { if (el.textContent.trim()) any = true; else hide.push(i); return; }
+      if ([...ls].some(a => (a.dataset.cat || 'Ostatné') === f)) any = true; else hide.push(i);
+    });
+    flush();
+    st.textContent = hide.map(i => '#editor > :nth-child(' + (i + 1) + ')').join(',') + (hide.length ? '{display:none!important;}' : '');
+  };
+  bar.innerHTML = '<button type="button" data-c="">Všetko<i>' + links.length + '</i></button>' + cats.map(c => '<button type="button" data-c="' + escHtml(c) + '">' + escHtml(c) + '<i>' + cnt[c] + '</i></button>').join('');
+  bar.onclick = e => { const b = e.target.closest('button'); if (b) apply(b.classList.contains('on') ? '' : b.dataset.c); };
+  if (!ed._n28lkf) { ed._n28lkf = 1; ed.addEventListener('input', () => { const s2 = document.getElementById('n28-lkf-st'); if (s2 && s2.textContent) { s2.textContent = ''; const b2 = document.getElementById('n28-lkf'); if (b2) b2.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === 0)); } }); }
+  apply('');
+}
+try {(function(){ // v216 kategórie odkazov – nastavenia
+  const ta = document.getElementById('set-lkcat'), rs = document.getElementById('set-lkcat-reset'); if (!ta) return;
+  ta.value = n28LkCatText();
+  const save = () => { try { if (ta.value.trim() === N28_LKCAT_DEF.trim() || !ta.value.trim()) localStorage.removeItem('n28-lkcat'); else localStorage.setItem('n28-lkcat', ta.value); } catch (e) {} _n28LkMap = null; };
+  ta.addEventListener('change', save);
+  rs.addEventListener('click', () => { ta.value = N28_LKCAT_DEF; save(); });
+})();} catch (e) {}
 // dlhé odkazy → „čip“: doména malým písmom + výstižný názov, celá adresa v href/tooltipe (v211)
 const _N28_LBL = /^[\w.-]+\.[a-z]{2,}\s›\s/i;
 function n28ShortenAnchors(root) {
@@ -7063,7 +7123,7 @@ function n28ShortenAnchors(root) {
     const k = sh.indexOf(' › '), host = k > 0 ? sh.slice(0, k) : sh, name = k > 0 ? sh.slice(k + 3) : '';
     a.classList.add('n28-lk'); a.title = href; a.setAttribute('spellcheck', 'false'); a.setAttribute('contenteditable', 'false'); try { const pd = a.parentElement; if (pd && pd.tagName === 'DIV' && !pd.id && /^[\s\d.:]*$/.test(pd.textContent.replace(a.textContent, ''))) pd.setAttribute('spellcheck', 'false'); } catch (e) {}
     a.removeAttribute('style');
-    if (name && name !== '…') { a.dataset.host = host; a.textContent = name; } else { a.removeAttribute('data-host'); a.textContent = host; } a.dataset.name = a.textContent;
+    if (name && name !== '…') { a.dataset.host = host; a.textContent = name; } else { a.removeAttribute('data-host'); a.textContent = host; } a.dataset.name = a.textContent; { const ct = n28LinkCat(href); if (ct) a.dataset.cat = ct; else a.removeAttribute('data-cat'); }
     // za odkazom dátum („10. 12. 19:19“)? → čip sa skráti, aby dátum ostal na tom istom riadku
     let nx = a.nextSibling; while (nx && nx.nodeType === 3 && !nx.textContent.trim()) nx = nx.nextSibling;
     const DT = /^\s*\d{1,2}\.\s?\d{1,2}\.(\s?\d{2,4})?\s+\d{1,2}:\d{2}/;
