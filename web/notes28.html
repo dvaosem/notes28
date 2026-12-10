@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v214">
+<meta name="n28-build" content="n28-v215">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -1157,19 +1157,17 @@ html[data-theme="light"] body .note-card.card-tint,html[data-theme="sage"] body 
 </style>
 <style id="n28-link-chip">
 /* odkazový čip (v211) */
-a.n28-lk{color:var(--text)!important;text-decoration:none!important;word-break:normal!important;overflow-wrap:anywhere;font-weight:500;
-  background:none;border:0;border-radius:0;padding:0;margin:0;cursor:pointer;line-height:1.7;
-  border-bottom:1.5px solid color-mix(in srgb,var(--accent-default) 45%,transparent);}
-a.n28-lk::before{content:none;}
-a.n28-lk::after{content:"  " attr(data-host) " ↗";white-space:pre;font-size:.72em;font-weight:400;color:var(--text2);}
-a.n28-lk:not([data-host])::after{content:" ↗";}
-a.n28-lk:hover{color:var(--accent-default)!important;border-bottom-color:var(--accent-default);}
-a.n28-lk.n28-lk-dt{display:inline-block;max-width:calc(100% - 7.2em);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;line-height:1.5;}
-#editor div:has(> a.n28-lk-dt),.card-content div:has(> a.n28-lk-dt){white-space:nowrap;}
-#editor div:has(> a.n28-lk){margin:.15rem 0;}
+/* v215: názov na 1 riadok (…), pod ním doména; text odkazu skrytý (žiadne červené podčiarknutia), zobrazuje sa z data-name */
+a.n28-lk{display:block;font-size:0!important;line-height:0!important;color:var(--text)!important;text-decoration:none!important;background:none;border:0;padding:.18rem 0;margin:0;cursor:pointer;max-width:100%;overflow:hidden;}
+a.n28-lk::before{content:attr(data-name);display:block;font-size:.95rem;line-height:1.45;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+a.n28-lk::after{content:attr(data-host) " ↗";display:block;font-size:.74rem;line-height:1.35;font-weight:400;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+a.n28-lk:not([data-host])::after{display:none;}a.n28-lk:not([data-host])::before{content:attr(data-name) " ↗";}
+a.n28-lk:not([data-name])::before{content:attr(title);}
+a.n28-lk:hover::before{color:var(--accent-default);}
+#editor div:has(> a.n28-lk){margin:0 0 .25rem;}
 .n28-day{font-size:.72rem;font-weight:700;letter-spacing:.06em;color:var(--text2);margin:.7rem 0 .25rem;padding-bottom:.15rem;border-bottom:1px solid var(--border);}
 #editor > .n28-day:first-child{margin-top:.1rem;}
-.card-content a.n28-lk{line-height:1.5;font-size:.95em;}
+.card-content a.n28-lk::before{font-size:.85rem;}.card-content a.n28-lk::after{font-size:.7rem;}
 </style>
 <style id="n28-theme-cartoon">
 /* ═══ Téma Cartoon: hrubé obrysy, plné posunuté tiene, pastelové farby (v186) ═══ */
@@ -7047,7 +7045,7 @@ function n28ShortLink(url) {
     }
     if (best && bestScore >= 3) {
       best = best.charAt(0).toUpperCase() + best.slice(1);
-      return host + ' › ' + (best.length <= 40 ? best : best.slice(0, 38).replace(/\s+\S*$/, '') + '…');
+      return host + ' › ' + (best.length <= 90 ? best : best.slice(0, 88).replace(/\s+\S*$/, '') + '…');
     }
     return host + (segs.length || u.search ? ' › …' : '');
   } catch (e) { return null; }
@@ -7065,7 +7063,7 @@ function n28ShortenAnchors(root) {
     const k = sh.indexOf(' › '), host = k > 0 ? sh.slice(0, k) : sh, name = k > 0 ? sh.slice(k + 3) : '';
     a.classList.add('n28-lk'); a.title = href; a.setAttribute('spellcheck', 'false'); a.setAttribute('contenteditable', 'false'); try { const pd = a.parentElement; if (pd && pd.tagName === 'DIV' && !pd.id && /^[\s\d.:]*$/.test(pd.textContent.replace(a.textContent, ''))) pd.setAttribute('spellcheck', 'false'); } catch (e) {}
     a.removeAttribute('style');
-    if (name && name !== '…') { a.dataset.host = host; a.textContent = name; } else { a.removeAttribute('data-host'); a.textContent = host; }
+    if (name && name !== '…') { a.dataset.host = host; a.textContent = name; } else { a.removeAttribute('data-host'); a.textContent = host; } a.dataset.name = a.textContent;
     // za odkazom dátum („10. 12. 19:19“)? → čip sa skráti, aby dátum ostal na tom istom riadku
     let nx = a.nextSibling; while (nx && nx.nodeType === 3 && !nx.textContent.trim()) nx = nx.nextSibling;
     const DT = /^\s*\d{1,2}\.\s?\d{1,2}\.(\s?\d{2,4})?\s+\d{1,2}:\d{2}/;
