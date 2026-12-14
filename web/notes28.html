@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v217">
+<meta name="n28-build" content="n28-v218">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -1176,6 +1176,27 @@ a.n28-lk:hover::before{color:var(--accent-default);}
 #editor > .n28-day:first-child{margin-top:.1rem;}
 .card-content a.n28-lk::before{font-size:.85rem;}.card-content a.n28-lk::after{font-size:.7rem;}
 </style>
+<style id="n28-tidy-css">
+#n28-tidy{position:fixed;inset:0;z-index:2600;display:none;align-items:flex-start;justify-content:center;padding:6vh 12px 12px;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);}
+#n28-tidy.open{display:flex;}
+#n28-tidy .td-box{width:min(560px,100%);max-height:88vh;display:flex;flex-direction:column;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:18px;box-shadow:var(--elev4,0 12px 40px rgba(0,0,0,.4));overflow:hidden;}
+#n28-tidy .td-h{display:flex;align-items:center;justify-content:space-between;padding:.8rem 1rem;border-bottom:1px solid var(--border);font-size:1rem;}
+#n28-tidy .td-x{background:none;border:0;color:var(--text2);font-size:1.5rem;line-height:1;cursor:pointer;}
+#n28-tidy .td-l{overflow:auto;padding:.7rem .8rem 1rem;display:flex;flex-direction:column;gap:.7rem;}
+#n28-tidy .td-note,#n28-tidy .td-empty{font-size:.8rem;color:var(--text2);line-height:1.4;}
+#n28-tidy .td-empty{padding:1.5rem .5rem;text-align:center;font-size:.9rem;}
+#n28-tidy .td-g{border:1px solid var(--border);border-radius:14px;padding:.55rem .6rem .6rem;background:var(--surface2);}
+#n28-tidy .td-gh{font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);margin:0 .2rem .35rem;}
+#n28-tidy .td-n{display:flex;align-items:center;gap:.55rem;padding:.4rem .2rem;border-radius:10px;cursor:pointer;}
+#n28-tidy .td-n input{width:1.05rem;height:1.05rem;accent-color:var(--accent-default);flex-shrink:0;}
+#n28-tidy .td-b{flex:1;min-width:0;display:flex;flex-direction:column;}
+#n28-tidy .td-t{font-weight:600;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#n28-tidy .td-s{font-size:.74rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#n28-tidy .td-o{flex-shrink:0;font:inherit;font-size:.72rem;padding:.2rem .55rem;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;}
+#n28-tidy .td-a{display:flex;justify-content:flex-end;gap:.45rem;margin-top:.45rem;}
+#n28-tidy .td-a button{font:inherit;font-size:.82rem;padding:.42rem .9rem;border-radius:999px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text);}
+#n28-tidy .td-a .td-merge{background:var(--accent-default);border-color:var(--accent-default);color:var(--accent-text,#fff);font-weight:600;}
+</style>
 <style id="n28-theme-cartoon">
 /* ═══ Téma Cartoon: hrubé obrysy, plné posunuté tiene, pastelové farby (v186) ═══ */
 [data-theme="cartoon"]{
@@ -1617,6 +1638,10 @@ a.n28-lk:hover::before{color:var(--accent-default);}
           <span class="set-t">Pripomenúť staršie poznámky<small class="set-d">Raz denne ukáže jednu starú poznámku navrchu</small></span>
           <input type="checkbox" id="set-rem-old" class="n28-sw">
         </label>
+        <div class="set-row">
+          <span class="set-t">Upratať poznámky<small class="set-d">Nájde poznámky na rovnakú tému a spojí ich do jednej</small></span>
+          <button type="button" id="set-tidy" style="flex-shrink:0;font:inherit;font-size:.8rem;padding:.4rem .8rem;border-radius:999px;border:1px solid var(--border);background:var(--surface2);color:var(--text);cursor:pointer;">Upratať</button>
+        </div>
         <div class="set-row" style="flex-direction:column;align-items:stretch;gap:.35rem;">
           <span class="set-t">Kategórie odkazov<small class="set-d">Odkazy v poznámke sa zatriedia podľa webu. Riadok = „Kategória: web1, web2“</small></span>
           <textarea id="set-lkcat" rows="7" spellcheck="false" style="width:100%;box-sizing:border-box;font:inherit;font-size:.78rem;padding:.45rem .6rem;border-radius:var(--radius-sm,10px);border:1px solid var(--border);background:var(--surface2);color:var(--text);resize:vertical;"></textarea>
@@ -7127,6 +7152,101 @@ try {(function(){
   ta.addEventListener('change', save);
   rs.addEventListener('click', () => { ta.value = N28_LKCAT_DEF; save(); });
 })();} catch (e) {}
+// ─── UPRATAŤ POZNÁMKY: podobné poznámky → návrh spojenia (v218) ───
+const N28_STOP = new Set('a aj ale alebo ako ani by do je ja ma mi mu na nie od po pre pri so sa si som su ta to tu uz v vo z za ze ktory ktora ktore tak len este mam bude byt kde kedy preco co ked lebo the and for with https http www com html php inzerat akcia sk cz'.split(' '));
+function n28TidyTokens(n) {
+  const v = new Map();
+  const add = (txt, w) => {
+    (txt || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/https?:\/\/(?:www\.)?([a-z0-9-]+)[^\s]*/g, ' $1 ').split(/[^a-z0-9]+/).forEach(t => {
+      if (t.length < 3 || /^\d+$/.test(t) || N28_STOP.has(t)) return;
+      t = t.slice(0, 5); v.set(t, Math.min((v.get(t) || 0) + w, 6));
+    });
+  };
+  add(n.title, 3);
+  add(stripHtmlText((n.content || '').replace(/<a [^>]*href="([^"]+)"[^>]*>/g, ' $1 ')), 1);
+  (n.tasks || []).forEach(t => add(typeof t === 'string' ? t : (t && t.text) || '', 1));
+  return v;
+}
+function n28TidyGroups() {
+  let skip = []; try { skip = JSON.parse(localStorage.getItem('n28-tidy-skip') || '[]'); } catch (e) {}
+  const pool = notes.filter(n => !n._trash && !n.enc && !n._shareId && n.id !== QUICKNOTE_ID && n.id !== WIDGETNOTE_ID && !lockedNotes.has(n.id));
+  const vec = pool.map(n28TidyTokens), norm = vec.map(v => Math.sqrt([...v.values()].reduce((a, x) => a + x * x, 0)) || 1);
+  const inv = new Map();
+  vec.forEach((v, i) => v.forEach((w, t) => { if (!inv.has(t)) inv.set(t, []); inv.get(t).push(i); }));
+  const maxDf = Math.max(4, Math.min(60, pool.length * 0.25));
+  const dot = new Map();
+  inv.forEach((ids, t) => { if (ids.length > maxDf) return; for (let a = 0; a < ids.length; a++) for (let b = a + 1; b < ids.length; b++) { const k = ids[a] * 100000 + ids[b]; dot.set(k, (dot.get(k) || 0) + vec[ids[a]].get(t) * vec[ids[b]].get(t)); } });
+  const nt = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const par = pool.map((_, i) => i), f = i => par[i] === i ? i : (par[i] = f(par[i])), sim = new Map();
+  const link = (a, b, sc) => { par[f(a)] = f(b); sim.set(a * 100000 + b, sc); };
+  dot.forEach((d, k) => { const a = Math.floor(k / 100000), b = k % 100000, c = d / (norm[a] * norm[b]); if (c >= 0.42) link(a, b, c); });
+  const byT = new Map(); pool.forEach((n, i) => { const t = nt(n.title); if (t.length >= 3) { if (byT.has(t)) link(byT.get(t), i, 0.95); else byT.set(t, i); } });
+  const g = new Map(); pool.forEach((n, i) => { const r = f(i); if (!g.has(r)) g.set(r, []); g.get(r).push(i); });
+  const out = [];
+  g.forEach(ix => {
+    if (ix.length < 2) return;
+    const ids = ix.map(i => pool[i].id).sort(), key = ids.join('|');
+    if (skip.includes(key)) return;
+    let s2 = 0, c2 = 0; sim.forEach((v, k) => { const a = Math.floor(k / 100000); if (ix.includes(a)) { s2 += v; c2++; } });
+    out.push({ key, notes: ix.map(i => pool[i]), score: c2 ? s2 / c2 : 0.5 });
+  });
+  return out.sort((a, b) => b.score - a.score).slice(0, 40);
+}
+async function n28TidyMerge(group) {
+  const arr = group.slice().sort((a, b) => (!!b.pinned - !!a.pinned) || ((b.content || '').length - (a.content || '').length));
+  const tgt = arr[0], rest = arr.slice(1), uid = currentUser.uid;
+  const prev = { content: tgt.content || '', tasks: tgt.tasks || [], images: tgt.images || [] };
+  let content = prev.content, tasks = [...prev.tasks], images = [...prev.images];
+  rest.forEach(n => {
+    content += '<div><br></div><div><b>' + escHtml(n.title || 'Bez názvu') + '</b></div>' + (n.content || '');
+    if (Array.isArray(n.tasks)) tasks = tasks.concat(n.tasks);
+    if (Array.isArray(n.images)) images = images.concat(n.images);
+  });
+  const batch = writeBatch(db);
+  batch.update(doc(db, 'users', uid, 'notes', tgt.id), { content, tasks, images, updatedAt: serverTimestamp() });
+  rest.forEach(n => batch.update(doc(db, 'users', uid, 'notes', n.id), { _trash: true, _trashedAt: serverTimestamp(), _origTab: n.tab || '' }));
+  await batch.commit();
+  showUndoToast('Spojené do „' + (tgt.title || 'Bez názvu') + '“ (' + rest.length + ' v koši)', () => {
+    const b2 = writeBatch(db);
+    b2.update(doc(db, 'users', uid, 'notes', tgt.id), { content: prev.content, tasks: prev.tasks, images: prev.images, updatedAt: serverTimestamp() });
+    rest.forEach(n => b2.update(doc(db, 'users', uid, 'notes', n.id), { _trash: false, _trashedAt: null }));
+    b2.commit().catch(() => showToast('Vrátenie zlyhalo', 'warn'));
+  }, 9000);
+}
+function n28OpenTidy() {
+  if (!currentUser) return;
+  let ov = document.getElementById('n28-tidy');
+  if (!ov) {
+    ov = document.createElement('div'); ov.id = 'n28-tidy';
+    ov.innerHTML = '<div class="td-box"><div class="td-h"><b>Upratať poznámky</b><button type="button" class="td-x" aria-label="Zavrieť">×</button></div><div class="td-l"></div></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('.td-x')) ov.classList.remove('open'); });
+  }
+  const list = ov.querySelector('.td-l');
+  const render = () => {
+    const groups = n28TidyGroups();
+    if (!groups.length) { list.innerHTML = '<div class="td-empty">Žiadne podobné poznámky. Máš poriadok 👌</div>'; return; }
+    list.innerHTML = '<div class="td-note">' + groups.length + ' ' + (groups.length === 1 ? 'skupina' : groups.length < 5 ? 'skupiny' : 'skupín') + ' podobných poznámok. Pri spojení sa obsah presunie do jednej, ostatné idú do koša (dá sa vrátiť).</div>';
+    groups.forEach(gr => {
+      const el = document.createElement('div'); el.className = 'td-g';
+      el.innerHTML = '<div class="td-gh">Podobnosť ' + Math.round(Math.min(gr.score, 1) * 100) + ' %</div>' + gr.notes.map(n => {
+        const sn = stripHtmlText(n.content || '').slice(0, 90);
+        return '<label class="td-n"><input type="checkbox" checked data-id="' + escHtml(n.id) + '"><span class="td-b"><span class="td-t">' + escHtml(n.title || 'Bez názvu') + '</span><span class="td-s">' + escHtml((n.tab ? n.tab + ' · ' : '') + sn) + '</span></span><button type="button" class="td-o" data-id="' + escHtml(n.id) + '">Otvoriť</button></label>';
+      }).join('') + '<div class="td-a"><button type="button" class="td-skip">Nie je to to isté</button><button type="button" class="td-merge">Spojiť</button></div>';
+      el.querySelector('.td-skip').onclick = () => { let sk = []; try { sk = JSON.parse(localStorage.getItem('n28-tidy-skip') || '[]'); } catch (e) {} sk.push(gr.key); try { localStorage.setItem('n28-tidy-skip', JSON.stringify(sk.slice(-300))); } catch (e) {} el.remove(); };
+      el.querySelectorAll('.td-o').forEach(b => b.onclick = e => { e.preventDefault(); ov.classList.remove('open'); document.getElementById('settings-modal').classList.remove('open'); openNoteById(b.dataset.id); });
+      el.querySelector('.td-merge').onclick = async () => {
+        const ids = [...el.querySelectorAll('input:checked')].map(i => i.dataset.id), sel = gr.notes.filter(n => ids.includes(n.id));
+        if (sel.length < 2) { showToast('Označ aspoň 2 poznámky', 'warn'); return; }
+        try { await n28TidyMerge(sel); el.remove(); if (!list.querySelector('.td-g')) setTimeout(render, 400); } catch (e) { showToast('❌ ' + e.message, 'warn', 4000); }
+      };
+      list.appendChild(el);
+    });
+  };
+  render(); ov.classList.add('open');
+}
+window.n28OpenTidy = n28OpenTidy;
+try { document.getElementById('set-tidy').onclick = () => n28OpenTidy(); } catch (e) {}
 // dlhé odkazy → „čip“: doména malým písmom + výstižný názov, celá adresa v href/tooltipe (v211)
 const _N28_LBL = /^[\w.-]+\.[a-z]{2,}\s›\s/i;
 function n28ShortenAnchors(root) {
