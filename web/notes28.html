@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v218">
+<meta name="n28-build" content="n28-v219">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -1197,6 +1197,20 @@ a.n28-lk:hover::before{color:var(--accent-default);}
 #n28-tidy .td-a button{font:inherit;font-size:.82rem;padding:.42rem .9rem;border-radius:999px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text);}
 #n28-tidy .td-a .td-merge{background:var(--accent-default);border-color:var(--accent-default);color:var(--accent-text,#fff);font-weight:600;}
 </style>
+<style id="n28-table-css">
+.n28-tblw{overflow-x:auto;margin:.4rem 0;max-width:100%;-webkit-overflow-scrolling:touch;}
+table.n28-tbl{border-collapse:collapse;font-size:.85em;line-height:1.4;min-width:60%;}
+table.n28-tbl td,table.n28-tbl th{border:1px solid var(--border);padding:.3rem .5rem;vertical-align:top;min-width:6.5em;max-width:22em;text-align:left;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;hyphens:manual;}
+table.n28-tbl th{background:var(--surface2);font-weight:600;}
+table.n28-tbl tr:nth-child(even) td{background:color-mix(in srgb,var(--surface2) 45%,transparent);}
+.card-content .n28-tblw{overflow:hidden;}
+.card-content table.n28-tbl{font-size:.72rem;}
+.card-content table.n28-tbl td,.card-content table.n28-tbl th{padding:.15rem .3rem;max-width:10em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#n28-tblbar{position:fixed;z-index:450;display:none;gap:.25rem;padding:.25rem;border-radius:12px;background:var(--surface2);border:1px solid var(--border);box-shadow:0 6px 22px rgba(0,0,0,.3);}
+#n28-tblbar.on{display:flex;}
+#n28-tblbar button{font:inherit;font-size:.74rem;padding:.3rem .55rem;border-radius:8px;border:0;background:transparent;color:var(--text);cursor:pointer;white-space:nowrap;}
+#n28-tblbar button:hover{background:var(--state-hover,rgba(127,127,127,.15));}
+</style>
 <style id="n28-theme-cartoon">
 /* ═══ Téma Cartoon: hrubé obrysy, plné posunuté tiene, pastelové farby (v186) ═══ */
 [data-theme="cartoon"]{
@@ -1471,6 +1485,7 @@ a.n28-lk:hover::before{color:var(--accent-default);}
         <button data-cmd="outdent" class="tb" title="Zmenšiť odsadenie (Shift+Tab)" aria-label="Zmenšiť odsadenie"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M11 10h10M11 14h10M3 19h18M7 9l-3 3 3 3"/></svg></button>
         <button data-cmd="indent" class="tb" title="Odsadiť (Tab)" aria-label="Odsadiť"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M11 10h10M11 14h10M3 19h18M4 9l3 3-3 3"/></svg></button>
         <button id="btn-checklist" class="tb" title="Checkbox" aria-label="Checkbox"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><polyline points="7.5 12 10.5 15 16.5 9"/></svg></button>
+        <button id="btn-table" class="tb" type="button" title="Tabuľka" aria-label="Tabuľka"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10M15 9.5v10"/></svg></button>
       </div>
       <div style="display:flex;align-items:center;gap:.15rem;flex-shrink:0;">
         <span id="autosave-status" style="display:none;color:var(--accent-default);" title="Uložené"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
@@ -3590,6 +3605,82 @@ function sanitizePasteHtml(html) {
   return tpl.innerHTML;
 }
 
+// ─── TABUĽKY (v219) ───
+function n28PasteRows(raw, html) {
+  const t = (raw || '').replace(/\r\n?/g, '\n').replace(/\n+$/, '');
+  const lines = t.split('\n').filter(l => l.trim());
+  if (lines.length >= 2 && lines.filter(l => l.includes('\t')).length >= Math.max(2, lines.length * 0.6)) {
+    const rows = lines.map(l => l.split('\t').map(c => c.trim()));
+    const w = Math.max(...rows.map(r => r.length));
+    if (w >= 2) return rows.map(r => r.concat(Array(w - r.length).fill('')));
+  }
+  if (html && /<table[\s>]/i.test(html)) {
+    const tpl = document.createElement('template'); tpl.innerHTML = html;
+    const tb = tpl.content.querySelector('table'); if (!tb) return null;
+    const rows = [...tb.rows].map(r => [...r.cells].map(c => (c.innerText || c.textContent || '').replace(/\s+/g, ' ').trim()));
+    const w = Math.max(0, ...rows.map(r => r.length));
+    if (rows.length && w >= 1) return rows.map(r => r.concat(Array(w - r.length).fill('')));
+  }
+  return null;
+}
+function n28TableHtml(rows, head) {
+  return '<div class="n28-tblw"><table class="n28-tbl"><tbody>' + rows.map((r, i) => '<tr>' + r.map(c => {
+    const tg = head && i === 0 ? 'th' : 'td';
+    return '<' + tg + '>' + (c ? escHtml(c) : '<br>') + '</' + tg + '>';
+  }).join('') + '</tr>').join('') + '</tbody></table></div><div><br></div>';
+}
+function n28InsertTable(rows, head) {
+  const sel = window.getSelection();
+  if (!sel || !sel.rangeCount || !editor.contains(sel.anchorNode)) { editor.focus(); const r = document.createRange(); r.selectNodeContents(editor); r.collapse(false); sel.removeAllRanges(); sel.addRange(r); }
+  if (sel.anchorNode && sel.anchorNode.parentElement && sel.anchorNode.parentElement.closest && sel.anchorNode.parentElement.closest('.n28-tblw')) {
+    const w = sel.anchorNode.parentElement.closest('.n28-tblw'); const r = document.createRange(); r.setStartAfter(w); r.collapse(true); sel.removeAllRanges(); sel.addRange(r);
+  }
+  document.execCommand('insertHTML', false, n28TableHtml(rows, head));
+  scheduleAutosave();
+}
+window.n28InsertTable = () => n28InsertTable([['', '', ''], ['', '', ''], ['', '', '']], true);
+(function () {
+  const bar = document.createElement('div'); bar.id = 'n28-tblbar';
+  const B = (k, t, l) => '<button type="button" data-k="' + k + '" title="' + t + '">' + l + '</button>';
+  bar.innerHTML = B('r+', 'Pridať riadok', '+ riadok') + B('c+', 'Pridať stĺpec', '+ stĺpec') + B('r-', 'Zmazať riadok', '− riadok') + B('c-', 'Zmazať stĺpec', '− stĺpec') + B('x', 'Zmazať tabuľku', '🗑');
+  document.body.appendChild(bar);
+  let cell = null;
+  const cellOf = n => { const el = n && (n.nodeType === 1 ? n : n.parentElement); const c = el && el.closest ? el.closest('td,th') : null; return c && editor.contains(c) ? c : null; };
+  const place = () => {
+    const sel = window.getSelection(); cell = sel && sel.rangeCount ? cellOf(sel.anchorNode) : null;
+    if (!cell || !document.getElementById('modal').classList.contains('open')) { bar.classList.remove('on'); return; }
+    const tb = cell.closest('table').getBoundingClientRect(), bw = bar.offsetWidth || 260;
+    let top = tb.top - 40; if (top < 60) top = tb.bottom + 6;
+    bar.style.top = Math.max(4, top) + 'px'; bar.style.left = Math.max(6, Math.min(window.innerWidth - bw - 6, tb.left)) + 'px';
+    bar.classList.add('on');
+  };
+  document.addEventListener('selectionchange', () => requestAnimationFrame(place));
+  editor.addEventListener('scroll', place, true); window.addEventListener('resize', place);
+  const setCaret = c => { if (!c) return; const r = document.createRange(); r.selectNodeContents(c); r.collapse(false); const s2 = window.getSelection(); s2.removeAllRanges(); s2.addRange(r); };
+  const newCell = tag => { const c = document.createElement(tag); c.appendChild(document.createElement('br')); return c; };
+  bar.addEventListener('mousedown', e => e.preventDefault());
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !cell) return;
+    const tr = cell.parentElement, table = cell.closest('table'), ci = cell.cellIndex, k = b.dataset.k;
+    if (k === 'r+') { const nr = document.createElement('tr'); [...tr.cells].forEach(() => nr.appendChild(newCell('td'))); tr.after(nr); setCaret(nr.cells[Math.min(ci, nr.cells.length - 1)]); }
+    else if (k === 'c+') { [...table.rows].forEach(r => { const ref = r.cells[ci]; const c = newCell(ref && ref.tagName === 'TH' ? 'th' : 'td'); ref ? ref.after(c) : r.appendChild(c); }); setCaret(tr.cells[ci + 1]); }
+    else if (k === 'r-') { if (table.rows.length <= 1) { table.closest('.n28-tblw').remove(); } else { const nx = tr.nextElementSibling || tr.previousElementSibling; tr.remove(); setCaret(nx && nx.cells[Math.min(ci, nx.cells.length - 1)]); } }
+    else if (k === 'c-') { if (tr.cells.length <= 1) { table.closest('.n28-tblw').remove(); } else { [...table.rows].forEach(r => { if (r.cells[ci]) r.cells[ci].remove(); }); setCaret(tr.cells[Math.max(0, ci - 1)]); } }
+    else if (k === 'x') { if (confirm('Zmazať celú tabuľku?')) table.closest('.n28-tblw').remove(); }
+    scheduleAutosave(); requestAnimationFrame(place);
+  });
+  // Tab / Shift+Tab: ďalšia / predošlá bunka (na konci pridá riadok)
+  editor.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const sel = window.getSelection(), c = sel && sel.rangeCount ? cellOf(sel.anchorNode) : null; if (!c) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const all = [...c.closest('table').querySelectorAll('td,th')], i = all.indexOf(c);
+    if (e.shiftKey) { if (i > 0) setCaret(all[i - 1]); return; }
+    if (i < all.length - 1) { setCaret(all[i + 1]); return; }
+    const tr = c.parentElement, nr = document.createElement('tr'); [...tr.cells].forEach(() => nr.appendChild(newCell('td'))); tr.after(nr); setCaret(nr.cells[0]); scheduleAutosave();
+  }, true);
+  document.getElementById('btn-table').addEventListener('mousedown', e => { e.preventDefault(); window.n28InsertTable(); });
+})();
 // Vložený (paste) odkaz → hneď klikateľný link.
 // Vložený obrázok (screenshot, kopírovaný obrázok) → upload na Cloudinary namiesto natívneho base64 vloženia.
 async function insertPastedImage(file) {
@@ -3636,6 +3727,8 @@ editor.addEventListener('paste', e => {
   const html = cd.getData('text/html') || '';
   const raw = (cd.getData('text/plain') || '');
 
+  // Tabuľka (Excel / Sheets / text oddelený tabulátormi) → skutočná tabuľka (v219)
+  try { const rows = n28PasteRows(raw, html); if (rows) { e.preventDefault(); n28InsertTable(rows); return; } } catch (_) {}
   // Formátovaný HTML (Word/Teams/Google Docs) so zoznamami/tučným/... → vlož ako sanitizované HTML.
   if (html && /<(ul|ol|li|b|strong|i|em|u|h[1-6])[\s>]/i.test(html)) {
     e.preventDefault();
@@ -8960,6 +9053,7 @@ let slashItems = [], slashIdx = 0;
 const ins = t => document.execCommand('insertText', false, t);
 const SL = [
   { k: 'todo checklist ukol ulohy zoznam uloh', t: 'Zoznam úloh', s: '/todo', i: ic.check, run: () => $id('btn-checklist').onmousedown(new Event('mousedown')) },
+  { k: 'tabulka table excel', t: 'Tabuľka', s: '/tabulka', i: ic.list, run: () => window.n28InsertTable() },
   { k: 'odrazky bullet zoznam', t: 'Odrážky', s: '/odrazky', i: ic.list, run: () => document.execCommand('insertUnorderedList') },
   { k: 'cislovany cisla numbered', t: 'Číslovaný zoznam', s: '/cisla', i: ic.olist, run: () => document.execCommand('insertOrderedList') },
   { k: 'datum dnes date', t: 'Dnešný dátum', s: '/datum', i: ic.cal, run: () => ins(new Date().toLocaleDateString('sk-SK')) },
