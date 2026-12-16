@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v220">
+<meta name="n28-build" content="n28-v221">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -2635,7 +2635,7 @@ function makeCard(note) {
 
   const imagesHtml = (() => { const L=note.images||[]; if (!L.length) return '';
     const im=L.find(x=>x.type==='image'||!x.type);
-    const cover=im?`<img class="card-img" src="${im.url}" onclick="event.stopPropagation();n28ImgView('${im.url}')">`:'';
+    const cover=im?`<img class="card-img" src="${im.url}" onclick="event.stopPropagation();n28ImgView('${im.url}','${note.id}')">`:'';
     const chip=(L.length>1||!im)?`<span class="card-att" title="Prílohy: ${L.length}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>${L.length}</span>`:'';
     return `<div class="card-images" style="align-items:flex-end">${cover}${chip}</div>`; })();
   const attChip = note.images?.length ? `<span class="card-att" title="Prílohy: ${note.images.length}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>${note.images.length}</span>` : '';
@@ -6158,6 +6158,7 @@ document.getElementById('modal-export-word').onclick = () => {
 })();
 
 // ─── IMAGES ──────────────────────────────────────────────────────────────────
+window.n28NoteImgs = id => { const n = notes.find(x => x.id === id); return n ? (n.images || []).filter(x => x && (x.type === 'image' || !x.type)).map(x => x.url) : []; };
 function renderImagePreviews() {
   const preview=document.getElementById('images-preview');
   preview.innerHTML='';
@@ -6165,7 +6166,7 @@ function renderImagePreviews() {
   if (btn) { btn.style.display=n?'':'none'; btn.querySelector('.att-n').textContent=n||''; }
   document.getElementById('att-count').textContent=n?'('+n+')':'';
   if (!n) document.getElementById('att-sheet').hidden=true;
-  const open=img=>{ if (img.type==='image'||!img.type) n28ImgView(img.url); else window.open(img.url,'_blank'); };
+  const open=img=>{ if (img.type==='image'||!img.type) n28ImgView(img.url, pendingImages.filter(x=>x.type==='image'||!x.type).map(x=>x.url)); else window.open(img.url,'_blank'); };
   pendingImages.forEach((img,i)=>{
     const isImg=img.type==='image'||!img.type;
     const row=document.createElement('div'); row.className='att-row';
@@ -10560,26 +10561,93 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && n2
   const AB = window.AndroidBridge;
   const showToast = (m, t, d) => { try { (window.n28Toast || function () {})(m, t, d); } catch (e) {} };
   const st = document.createElement('style');
-  st.textContent = '#n28-iv{position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.92);display:none;flex-direction:column;}'+
-    '#n28-iv.open{display:flex;}'+'body:has(#n28-iv.open) .toast{z-index:100002!important;bottom:8rem!important;}'+
-    '#n28-iv .iv-img{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 56px) 12px 12px;}'+
-    '#n28-iv img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;-webkit-touch-callout:default;user-select:auto;}'+
-    '#n28-iv .iv-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.12);color:#fff;font-size:1.4rem;cursor:pointer;}'+
-    '#n28-iv .iv-bar{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 16px);}'+
-    '#n28-iv .iv-bar button{display:inline-flex;align-items:center;gap:.4rem;border:none;border-radius:999px;padding:.65rem 1.1rem;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;background:rgba(255,255,255,.14);color:#fff;}'+
-    '#n28-iv .iv-bar button:active{background:rgba(255,255,255,.26);}';
+  st.textContent = [
+    '#n28-iv{position:fixed;inset:0;z-index:100001;background:rgba(8,8,8,.96);display:none;flex-direction:column;touch-action:none;}',
+    '#n28-iv.open{display:flex;}','body:has(#n28-iv.open) .toast{z-index:100002!important;bottom:8rem!important;}',
+    '#n28-iv .iv-top{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;align-items:center;gap:.6rem;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px;background:linear-gradient(rgba(0,0,0,.55),transparent);color:#fff;transition:opacity .2s;}',
+    '#n28-iv .iv-n{flex:1;min-width:0;font-size:.85rem;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '#n28-iv .iv-x{width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;display:grid;place-items:center;flex-shrink:0;}',
+    '#n28-iv .iv-img{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 62px) 12px 8px;overflow:hidden;}',
+    '#n28-iv .iv-img.zoom{overflow:auto;touch-action:pan-x pan-y;align-items:flex-start;justify-content:flex-start;}',
+    '#n28-iv img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;-webkit-touch-callout:default;user-select:none;transition:transform .2s ease,opacity .15s;will-change:transform;}',
+    '#n28-iv .iv-img.zoom img{max-width:none;max-height:none;width:250%;border-radius:0;}',
+    '#n28-iv .iv-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;display:none;place-items:center;}',
+    '#n28-iv.multi .iv-nav{display:grid;}','#n28-iv .iv-prev{left:10px;}','#n28-iv .iv-next{right:10px;}',
+    '@media (hover:none){#n28-iv.multi .iv-nav{display:none;}}',
+    '#n28-iv .iv-bar{display:flex;justify-content:space-around;max-width:420px;width:100%;margin:0 auto;padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 12px);transition:opacity .2s;}',
+    '#n28-iv .iv-bar button{display:flex;flex-direction:column;align-items:center;gap:.3rem;min-width:64px;border:none;background:none;color:#fff;font:inherit;font-size:.7rem;opacity:.9;cursor:pointer;padding:.35rem .2rem;border-radius:12px;}',
+    '#n28-iv .iv-bar button span{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.13);display:grid;place-items:center;}',
+    '#n28-iv .iv-bar button:active span{background:rgba(255,255,255,.28);}',
+    '#n28-iv svg{width:21px;height:21px;}','#n28-iv.ui-off .iv-top,#n28-iv.ui-off .iv-bar,#n28-iv.ui-off .iv-nav{opacity:0;pointer-events:none;}'
+  ].join('');
   document.head.appendChild(st);
   const w = document.createElement('div'); w.id = 'n28-iv'; w.setAttribute('role','dialog'); w.setAttribute('aria-label','Obrázok');
-  w.innerHTML = '<button class="iv-x" type="button" aria-label="Zavrieť">×</button><div class="iv-img"><img alt=""></div>'+
-    '<div class="iv-bar"><button type="button" data-a="save">⬇ Uložiť</button><button type="button" data-a="copy">⧉ Kopírovať</button><button type="button" data-a="share">↗ Zdieľať</button><button type="button" data-a="open">Otvoriť</button></div>';
+  const SV = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+  const IC = {
+    x: SV('<path d="M18 6 6 18M6 6l12 12"/>'),
+    save: SV('<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>'),
+    copy: SV('<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>'),
+    share: SV('<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/>'),
+    open: SV('<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/>'),
+    prev: SV('<path d="m15 18-6-6 6-6"/>'), next: SV('<path d="m9 18 6-6-6-6"/>')
+  };
+  const BT = (a, l) => '<button type="button" data-a="' + a + '"><span>' + IC[a] + '</span>' + l + '</button>';
+  w.innerHTML = '<div class="iv-top"><button class="iv-x" type="button" aria-label="Zavrieť">' + IC.x + '</button><div class="iv-n"></div></div>' +
+    '<button class="iv-nav iv-prev" type="button" aria-label="Predošlý">' + IC.prev + '</button><button class="iv-nav iv-next" type="button" aria-label="Ďalší">' + IC.next + '</button>' +
+    '<div class="iv-img"><img alt=""></div>' +
+    '<div class="iv-bar">' + BT('save', 'Uložiť') + BT('copy', 'Kopírovať') + BT('share', 'Zdieľať') + BT('open', 'Otvoriť') + '</div>';
   document.body.appendChild(w);
   const im = w.querySelector('img'); let url = '';
   const nameOf = u => { try { const n = decodeURIComponent(new URL(u).pathname.split('/').pop() || ''); return /\.\w{2,5}$/.test(n) ? n : (n || 'obrazok') + '.jpg'; } catch (e) { return 'obrazok.jpg'; } };
-  const close = () => { w.classList.remove('open'); im.removeAttribute('src'); };
-  window.n28ImgView = u => { if (!u) return; url = u; im.src = u; w.classList.add('open'); };
+  // v221: galéria (šípky / potiahnutie do strán), dvojklik = zoom, potiahnutie dole = zavrieť, ťuk = skryť ovládanie
+  const box = w.querySelector('.iv-img'), cnt = w.querySelector('.iv-n');
+  let list = [], idx = 0, zoom = false;
+  const setZoom = (z, cx, cy) => {
+    zoom = z; box.classList.toggle('zoom', z);
+    if (z) requestAnimationFrame(() => { const r = im.getBoundingClientRect(); box.scrollLeft = Math.max(0, (cx || r.width / 2) * 2.5 - box.clientWidth / 2 - 0); box.scrollTop = Math.max(0, (cy || r.height / 2) - box.clientHeight / 2); });
+  };
+  const show = i => {
+    if (!list.length) return; idx = (i + list.length) % list.length; url = list[idx];
+    setZoom(false); im.style.transform = ''; im.style.opacity = '0'; im.onload = () => { im.style.opacity = '1'; }; im.src = url;
+    w.classList.toggle('multi', list.length > 1);
+    cnt.textContent = list.length > 1 ? (idx + 1) + ' / ' + list.length : '';
+  };
+  const close = () => { w.classList.remove('open', 'ui-off'); setZoom(false); im.removeAttribute('src'); };
+  window.n28ImgView = (u, all) => {
+    if (!u) return;
+    if (typeof all === 'string' && window.n28NoteImgs) all = window.n28NoteImgs(all);
+    list = Array.isArray(all) && all.length ? all.slice() : [u]; if (!list.includes(u)) list.unshift(u);
+    w.classList.add('open'); show(list.indexOf(u));
+  };
   w.querySelector('.iv-x').onclick = close;
-  w.addEventListener('click', e => { if (e.target === w || e.target.classList.contains('iv-img')) close(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && w.classList.contains('open')) { e.stopPropagation(); close(); } }, true);
+  w.querySelector('.iv-prev').onclick = e => { e.stopPropagation(); show(idx - 1); };
+  w.querySelector('.iv-next').onclick = e => { e.stopPropagation(); show(idx + 1); };
+  let lastTap = 0, tapT = null;
+  box.addEventListener('click', e => {
+    const now = Date.now();
+    if (now - lastTap < 300) { clearTimeout(tapT); lastTap = 0; const r = im.getBoundingClientRect(); setZoom(!zoom, e.clientX - r.left, e.clientY - r.top); return; }
+    lastTap = now; const onImg = e.target === im;
+    tapT = setTimeout(() => { if (onImg || zoom) w.classList.toggle('ui-off'); else close(); }, 300);
+  });
+  let sx = 0, sy = 0, dx = 0, dy = 0, drag = false;
+  box.addEventListener('touchstart', e => { if (zoom || e.touches.length !== 1) { drag = false; return; } drag = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = dy = 0; im.style.transition = 'none'; }, { passive: true });
+  box.addEventListener('touchmove', e => {
+    if (!drag || e.touches.length !== 1) return; dx = e.touches[0].clientX - sx; dy = e.touches[0].clientY - sy;
+    if (Math.abs(dy) > Math.abs(dx) && dy > 0) { im.style.transform = 'translateY(' + dy + 'px) scale(' + Math.max(.8, 1 - dy / 1200) + ')'; w.style.background = 'rgba(8,8,8,' + Math.max(.35, .96 - dy / 500) + ')'; }
+    else if (list.length > 1) im.style.transform = 'translateX(' + dx + 'px)';
+  }, { passive: true });
+  box.addEventListener('touchend', () => {
+    if (!drag) return; drag = false; im.style.transition = ''; w.style.background = '';
+    if (dy > 110 && Math.abs(dy) > Math.abs(dx)) { im.style.transform = ''; close(); return; }
+    if (list.length > 1 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) { show(idx + (dx < 0 ? 1 : -1)); return; }
+    im.style.transform = '';
+  });
+  document.addEventListener('keydown', e => {
+    if (!w.classList.contains('open')) return;
+    if (e.key === 'Escape') { e.stopPropagation(); close(); }
+    else if (e.key === 'ArrowRight') { e.stopPropagation(); show(idx + 1); }
+    else if (e.key === 'ArrowLeft') { e.stopPropagation(); show(idx - 1); }
+  }, true);
   const blob = async () => { const r = await fetch(url, { mode: 'cors' }); if (!r.ok) throw new Error(r.status); return r.blob(); };
   const toPng = b => new Promise((res, rej) => { if (b.type === 'image/png') return res(b); const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); c.toBlob(x => x ? res(x) : rej(new Error('png')), 'image/png'); }; i.onerror = rej; i.src = URL.createObjectURL(b); });
   w.querySelector('.iv-bar').addEventListener('click', async e => {
@@ -10596,11 +10664,11 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && n2
       if (a === 'save') {
         const bl = await blob(), h = URL.createObjectURL(bl), l = document.createElement('a');
         l.href = h; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(h), 4000);
-        showToast('⬇ Ukladám ' + name, 'ok');
+        showToast('Ukladám ' + name, 'ok');
       } else if (a === 'copy') {
         if (!navigator.clipboard || !window.ClipboardItem) throw new Error('clip');
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob().then(toPng) })]);
-        showToast('⧉ Obrázok skopírovaný', 'ok');
+        showToast('Obrázok skopírovaný', 'ok');
       } else if (a === 'share') {
         const bl = await blob(), f = new File([bl], name, { type: bl.type || 'image/jpeg' });
         if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: name });
