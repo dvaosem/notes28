@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v221">
+<meta name="n28-build" content="n28-v222">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -414,7 +414,7 @@ body.logged-out #fab{display:none!important;}
 #editor img.n28-img-selected{outline:2px solid var(--accent-default);outline-offset:2px;}
 .n28-resize-handle{position:fixed;width:18px;height:18px;background:var(--accent-default);border:2px solid var(--surface);border-radius:50%;cursor:nwse-resize;touch-action:none;z-index:3000;box-shadow:0 1px 4px rgba(0,0,0,.35);}
 .n28-del-handle{color:#e5484d;}
-.n28-expand-handle{position:fixed;width:24px;height:24px;background:var(--surface);border:1px solid var(--border);border-radius:50%;cursor:pointer;z-index:3000;display:flex;align-items:center;justify-content:center;font-size:.8rem;box-shadow:0 1px 4px rgba(0,0,0,.35);}
+.n28-expand-handle{color:var(--text);position:fixed;width:24px;height:24px;background:var(--surface);border:1px solid var(--border);border-radius:50%;cursor:pointer;z-index:3000;display:flex;align-items:center;justify-content:center;font-size:.8rem;box-shadow:0 1px 4px rgba(0,0,0,.35);}
 .check-row{display:flex;align-items:center;gap:.45rem;margin:.08rem 0;min-height:2.2rem;}
 .check-cb{width:22px;height:22px;margin:0 .15rem 0 .1rem;accent-color:var(--accent-default);cursor:pointer;flex-shrink:0;}
 .check-label{flex:1;outline:none;min-width:0;word-break:break-word;font-family:var(--font-body);font-size:.92rem;color:var(--text);line-height:1.5;display:block;}
@@ -6267,8 +6267,9 @@ window.n28UploadFiles = n28UploadFiles;
 
     expandHandle = document.createElement('div');
     expandHandle.className = 'n28-expand-handle';
-    expandHandle.textContent = '⤢';
-    expandHandle.onclick = ev => { ev.stopPropagation(); n28ImgView(img.src); };
+    expandHandle.title = 'Zobraziť obrázok'; expandHandle.setAttribute('aria-label', 'Zobraziť obrázok');
+    expandHandle.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+    expandHandle.onclick = ev => { ev.stopPropagation(); n28ImgView(img.src, [...editor.querySelectorAll('img')].map(x => x.src).filter(Boolean)); };
     document.body.appendChild(expandHandle);
 
     // zmazať obrázok z poznámky (cez execCommand, aby fungovalo Ctrl+Z)
@@ -10126,9 +10127,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && n2
     try{
       if(!(navigator.clipboard && window.ClipboardItem)) throw new Error('noapi');
       await navigator.clipboard.write([new ClipboardItem({'image/png': toPngBlob(img)})]);
-      toast('✅ Obrázok skopírovaný');
+      toast('Obrázok skopírovaný');
     }catch(e){
-      try{ await navigator.clipboard.writeText(img.src); toast('📋 Skopírovaný odkaz na obrázok'); }
+      try{ await navigator.clipboard.writeText(img.src); toast('Skopírovaný odkaz na obrázok'); }
       catch(e2){ window.open(img.src,'_blank'); toast('Obrázok otvorený – pravý klik › Kopírovať obrázok'); }
     }
   }
@@ -10137,7 +10138,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && n2
     if(!ex){ if(btn){ btn.remove(); btn=null; } raf=0; return; }
     if(!btn){
       btn=document.createElement('div'); btn.className='n28-expand-handle n28-copy-handle';
-      btn.textContent='📋'; btn.title='Kopírovať obrázok';
+      btn.innerHTML='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></svg>'; btn.title='Kopírovať obrázok'; btn.setAttribute('aria-label','Kopírovať obrázok');
       btn.addEventListener('mousedown',function(e){ e.preventDefault(); e.stopPropagation(); });
       btn.onclick=function(ev){ ev.stopPropagation(); ev.preventDefault(); copyImg(document.querySelector('img.n28-img-selected')); };
       document.body.appendChild(btn);
