@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v228">
+<meta name="n28-build" content="n28-v229">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -1263,7 +1263,8 @@ html[data-theme^="sk-"][data-theme$="-l"] body .note-card.card-tint{background-i
   html[data-layout="flow"][data-nav="dock"] #flow-sbar{display:flex;flex:1 0 100%;box-sizing:border-box;max-width:100%;align-items:center;gap:8px;height:56px;padding:0 8px;border-radius:28px;background:var(--surface);border:1px solid color-mix(in srgb,var(--text) 10%,transparent);cursor:text;}
   html #flow-nav #flow-sbar .fsb-add,html #flow-nav #flow-sbar .fsb-x{flex:none;display:grid;place-items:center;width:42px;height:42px;min-width:0;border-radius:50%!important;border:0!important;background:var(--surface2)!important;color:var(--text)!important;cursor:pointer;padding:0;box-shadow:none!important;}
   html #flow-nav #flow-sbar .fsb-x{background:none!important;color:var(--text2)!important;}
-  html #flow-nav #flow-sbar .fsb-x[hidden]{display:none;}
+  html #flow-nav #flow-sbar .fsb-x[hidden],html #flow-nav #flow-sbar .fsb-mic[hidden]{display:none;}
+  html #flow-nav #flow-sbar .fsb-mic{flex:none;display:grid;place-items:center;width:42px;height:42px;min-width:0;border-radius:50%!important;border:0!important;background:var(--accent-default)!important;color:var(--accent-text)!important;cursor:pointer;padding:0;box-shadow:none!important;}
   #flow-sbar svg{width:22px;height:22px;}
   #flow-sbar input{flex:1;min-width:0;height:100%;border:0!important;outline:0;background:none!important;color:var(--text)!important;font:inherit;font-size:1.05rem;padding:0 4px!important;box-shadow:none!important;-webkit-appearance:none;appearance:none;}
   #flow-sbar input::placeholder{color:var(--text2);opacity:.8;}
@@ -8902,16 +8903,18 @@ function addResurface() {
   const fsb=document.createElement('div'); fsb.id='flow-sbar';
   fsb.innerHTML='<button type="button" class="fsb-add" aria-label="Nová poznámka">'+I('<path d="M12 5v14M5 12h14"/>')+'</button>'+
     '<input type="search" id="flow-sbar-in" placeholder="Hľadať v poznámkach" autocomplete="off" enterkeyhint="search" aria-label="Hľadať v poznámkach">'+
-    '<button type="button" class="fsb-x" aria-label="Vymazať" hidden>'+I('<path d="M6 6l12 12M18 6 6 18"/>')+'</button>';
+    '<button type="button" class="fsb-x" aria-label="Vymazať" hidden>'+I('<path d="M6 6l12 12M18 6 6 18"/>')+'</button>'+
+    '<button type="button" class="fsb-mic" aria-label="Nadiktovať poznámku">'+I('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>')+'</button>';
   nav.insertBefore(fsb,nav.firstChild);
-  const fsIn=fsb.querySelector('input'), fsX=fsb.querySelector('.fsb-x');
-  const fsSync=()=>{ fsX.hidden=!fsIn.value; if(searchInput.value!==fsIn.value){ searchInput.value=fsIn.value; searchInput.dispatchEvent(new Event('input')); } };
+  const fsIn=fsb.querySelector('input'), fsX=fsb.querySelector('.fsb-x'), fsMic=fsb.querySelector('.fsb-mic');
+  fsMic.addEventListener('click',e=>{ e.stopPropagation(); haptic(8); fsIn.blur(); dictateFlow('new'); });
+  const fsSync=()=>{ fsX.hidden=!fsIn.value; fsMic.hidden=!!fsIn.value; if(searchInput.value!==fsIn.value){ searchInput.value=fsIn.value; searchInput.dispatchEvent(new Event('input')); } };
   fsIn.addEventListener('input',fsSync);
   fsIn.addEventListener('keydown',e=>{ if(e.key==='Enter') fsIn.blur(); });
   fsX.addEventListener('click',e=>{ e.stopPropagation(); fsIn.value=''; fsSync(); fsIn.focus(); });
   fsb.querySelector('.fsb-add').addEventListener('click',e=>{ e.stopPropagation(); haptic(8); openSheet(); });
   fsb.addEventListener('click',e=>{ if(e.target===fsb) fsIn.focus(); e.stopPropagation(); });
-  searchInput.addEventListener('input',()=>{ if(fsIn.value!==searchInput.value){ fsIn.value=searchInput.value; fsX.hidden=!fsIn.value; } });
+  searchInput.addEventListener('input',()=>{ if(fsIn.value!==searchInput.value){ fsIn.value=searchInput.value; fsX.hidden=!fsIn.value; fsMic.hidden=!!fsIn.value; } });
   document.body.appendChild(nav);
   // jemné rozmazanie obsahu, ktorý zachádza pod hornú a spodnú lištu
   ['top','bot'].forEach(k=>{ const f=document.createElement('div'); f.id='flow-fade-'+k; f.setAttribute('aria-hidden','true'); document.body.appendChild(f); });
@@ -9361,7 +9364,23 @@ const DICT_SYS = 'Dostaneš surový prepis diktovaného textu. Oprav interpunkci
 const dict = document.createElement('div'); dict.id = 'dict-overlay';
 dict.innerHTML = '<div class="dict-orb">' + ic.mic.replace(/width="17" height="17"/, 'width="36" height="36"') + '</div><div class="dict-text" id="dict-text"></div><div class="dict-hint">Hovor — ťukni na Hotovo, keď skončíš</div><div class="dict-btns"><button type="button" class="btn btn-ghost" id="dict-cancel">Zrušiť</button><button type="button" class="btn btn-primary" id="dict-done">Hotovo</button></div>';
 document.body.appendChild(dict);
+async function dictFinish(text, target) {
+  if (!text || text.length < 2) { showToast('Nič som nezachytil.', 'info'); return; }
+  let out = text;
+  if (getApiKey()) {
+    const done = busy('Upratujem text…');
+    try { out = await n28Claude(DICT_SYS, text, { max: 1500 }); } catch (e) { out = text; }
+    finally { done(); }
+  }
+  applyResult(out, target);
+}
 function dictateFlow(target) {
+  // APK: systémové hlasové zadávanie (WebView nemá rozpoznávanie reči)
+  if (window.AndroidBridge && typeof AndroidBridge.voiceInput === 'function') {
+    window.n28OnVoice = t => { window.n28OnVoice = null; if (t) dictFinish(String(t).trim(), target); };
+    window.n28OnVoiceErr = m => { window.n28OnVoice = null; showToast('Hlasové zadávanie nie je dostupné (' + m + ').', 'warn', 5000); };
+    try { AndroidBridge.voiceInput(); return; } catch (e) { window.n28OnVoice = null; }
+  }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { showToast('Diktovanie tu nie je dostupné. Použi mikrofón na klávesnici.', 'warn', 5000); return; }
   let rec; try { rec = new SR(); } catch (e) { showToast('Diktovanie sa nepodarilo spustiť.', 'warn'); return; }
@@ -9383,16 +9402,7 @@ function dictateFlow(target) {
   rec.onend = async () => {
     if (!stopping && !cancelled) { try { rec.start(); } catch (e) {} return; }
     close(); if (cancelled) return;
-    const text = (fin + interim).trim();
-    if (text.length < 2) { showToast('Nič som nezachytil.', 'info'); return; }
-    let out = text;
-    if (getApiKey()) {
-      const done = busy('Upratujem text…');
-      try { out = await n28Claude(DICT_SYS, text, { max: 1500 }); } catch (e) { out = text; }
-      finally { done(); }
-    }
-    const id = applyResult(out, target);
-    if (id && !parseJsonLoose(out) && target !== 'editor') { /* bez AI: názov ostane prázdny */ }
+    dictFinish((fin + interim).trim(), target);
   };
   $id('dict-done').onclick = () => { stopping = true; try { rec.stop(); } catch (e) {} };
   $id('dict-cancel').onclick = () => { cancelled = true; try { rec.abort(); } catch (e) {} close(); };

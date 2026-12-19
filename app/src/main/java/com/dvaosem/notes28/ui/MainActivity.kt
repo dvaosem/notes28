@@ -8,6 +8,7 @@ import android.content.ContentValues
 import android.content.pm.PackageManager
 import android.provider.CalendarContract
 import android.content.Intent
+import android.speech.RecognizerIntent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -82,6 +83,12 @@ class MainActivity : AppCompatActivity() {
     private val fileChooser = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
         fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res.resultCode, res.data))
         fileCallback = null
+    }
+
+    /** Hlasové zadávanie: systémové rozpoznávanie reči → window.n28OnVoice(text|null). */
+    private val voiceLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+        val t = res.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+        call("n28OnVoice", if (res.resultCode == RESULT_OK && !t.isNullOrBlank()) JSONObject.quote(t) else "null")
     }
 
     /** READ_CALENDAR permission result → window.n28OnDevCalPerm(granted). */
@@ -257,6 +264,24 @@ class MainActivity : AppCompatActivity() {
     }
 
     inner class AndroidBridge {
+
+        /** Spustí systémové hlasové zadávanie (Google). Výsledok príde cez window.n28OnVoice. */
+        @JavascriptInterface
+        fun voiceInput(): Boolean {
+            runOnUiThread {
+                try {
+                    val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                        putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                        putExtra(RecognizerIntent.EXTRA_LANGUAGE, "sk-SK")
+                        putExtra(RecognizerIntent.EXTRA_PROMPT, "Hovor – text sa uloží ako poznámka")
+                    }
+                    voiceLauncher.launch(i)
+                } catch (e: Exception) {
+                    call("n28OnVoiceErr", JSONObject.quote(e.message ?: "unavailable"))
+                }
+            }
+            return true
+        }
 
         /** Opens Android's "Open by default" page for this app (to allow opening dvaosem.com links in N28). */
         @JavascriptInterface
