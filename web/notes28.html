@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v225">
+<meta name="n28-build" content="n28-v226">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -1230,6 +1230,31 @@ html:not(.app-ready) body:not(.logged-out) #n28-bootmark{display:flex;animation:
   html.n28-intro #fab{animation:n28Pop .45s .35s cubic-bezier(.2,.8,.2,1) backwards!important;}
 }
 </style>
+<style id="n28-theme-skins">
+/* Skiny prevzaté z Reporting28: Claude, Jira, GitHub, Linear (tmavé + svetlé) */
+[data-theme="sk-claude"]{--bg:#262624;--surface:#30302e;--surface2:#3b3b38;--border:#4a4944;--text:#faf9f5;--text2:#c2c0b6;--accent-default:#d97757;--accent-text:#1d1c1a;--sk-acc:#eb9a7a;--dot:transparent;}
+[data-theme="sk-claude-l"]{--bg:#faf9f5;--surface:#ffffff;--surface2:#f0eee6;--border:#e2ded2;--text:#141413;--text2:#5b5a55;--accent-default:#b85a37;--accent-text:#ffffff;--sk-acc:#a94f2e;--dot:transparent;}
+[data-theme="sk-jira"]{--bg:#1d2125;--surface:#22272b;--surface2:#2c333a;--border:#454f59;--text:#dee4ea;--text2:#9fadbc;--accent-default:#579dff;--accent-text:#1d2125;--sk-acc:#579dff;--dot:transparent;}
+[data-theme="sk-jira-l"]{--bg:#f7f8f9;--surface:#ffffff;--surface2:#f1f2f4;--border:#dcdfe4;--text:#172b4d;--text2:#44546f;--accent-default:#0c66e4;--accent-text:#ffffff;--sk-acc:#0c66e4;--dot:transparent;}
+[data-theme="sk-github"]{--bg:#0d1117;--surface:#151b23;--surface2:#212830;--border:#3d444d;--text:#f0f6fc;--text2:#9198a1;--accent-default:#238636;--accent-text:#ffffff;--sk-acc:#4493f8;--dot:transparent;}
+[data-theme="sk-github-l"]{--bg:#f6f8fa;--surface:#ffffff;--surface2:#eff2f5;--border:#d1d9e0;--text:#1f2328;--text2:#59636e;--accent-default:#1a7f37;--accent-text:#ffffff;--sk-acc:#0969da;--dot:transparent;}
+[data-theme="sk-linear"]{--bg:#0f1011;--surface:#17181a;--surface2:#232427;--border:#34353a;--text:#f7f8f8;--text2:#a6a8b0;--accent-default:#6a66d9;--accent-text:#ffffff;--sk-acc:#a3a8f7;--dot:transparent;}
+[data-theme="sk-linear-l"]{--bg:#f9f9fb;--surface:#ffffff;--surface2:#f1f1f5;--border:#e1e1e8;--text:#1b1b1f;--text2:#5c5d66;--accent-default:#5e5ad1;--accent-text:#ffffff;--sk-acc:#5550c8;--dot:transparent;}
+[data-theme^="sk-"][data-theme$="-l"]{--shadow:0 4px 24px rgba(0,0,0,.08);--elev1:0 1px 2px rgba(0,0,0,.12),0 1px 3px 1px rgba(0,0,0,.08);--elev2:0 1px 2px rgba(0,0,0,.14),0 3px 8px 1px rgba(0,0,0,.1);--elev3:0 4px 8px 2px rgba(0,0,0,.1),0 8px 22px 3px rgba(0,0,0,.12);--elev4:0 6px 12px 4px rgba(0,0,0,.1),0 12px 32px 6px rgba(0,0,0,.14);--state-hover:rgba(0,0,0,.055);--state-press:rgba(0,0,0,.09);--ripple-color:rgba(0,0,0,.14);}
+[data-theme^="sk-"]:not([data-theme$="-l"]){--state-hover:rgba(255,255,255,.07);--state-press:rgba(255,255,255,.11);--ripple-color:rgba(255,255,255,.24);--shadow:0 4px 24px rgba(0,0,0,.35);}
+:root[data-theme^="sk-"][data-theme$="-l"] body{color-scheme:only light;}
+:root[data-theme^="sk-"] body{background:var(--bg)!important;}:root[data-theme^="sk-"] body::after{display:none;}
+[data-theme^="sk-"][data-theme$="-l"] select{color-scheme:light;}
+[data-theme^="sk-"][data-theme$="-l"] .note-card{box-shadow:inset 0 0 0 1px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.05),0 10px 24px -14px rgba(0,0,0,.16);}
+html[data-theme^="sk-"][data-theme$="-l"] body .note-card.card-tint{background-image:linear-gradient(color-mix(in srgb,var(--nc) 30%,transparent),color-mix(in srgb,var(--nc) 30%,transparent))!important;}
+[data-theme^="sk-"] .note-card{border-left-color:var(--border);}
+[data-theme^="sk-"] .tab.active,[data-theme^="sk-"] .tab.tab-colored.active,[data-theme^="sk-"] .tag-pill-active{background:color-mix(in srgb,var(--sk-acc) 18%,transparent)!important;color:var(--sk-acc)!important;border-color:color-mix(in srgb,var(--sk-acc) 40%,transparent)!important;box-shadow:none!important;}
+[data-theme^="sk-"] .btn-primary,[data-theme^="sk-"] #fab,[data-theme^="sk-"] #modal-save,[data-theme^="sk-"] .btn-email-login{background:var(--accent-default)!important;color:var(--accent-text)!important;}
+[data-theme^="sk-"] a{color:var(--sk-acc);}
+[data-theme^="sk-claude"] :is(.logo,.modal-header-title,#input-title,.card-title){font-family:Georgia,"Times New Roman",serif;letter-spacing:-.01em;}
+:is([data-theme^="sk-jira"],[data-theme^="sk-github"]){--radius:8px;--radius-sm:6px;--radius-lg:12px;}:is([data-theme^="sk-jira"],[data-theme^="sk-github"]) .note-card{border-radius:8px!important;}
+[data-theme^="sk-linear"]{--radius:12px;--radius-sm:8px;--radius-lg:16px;}[data-theme^="sk-linear"] .note-card{border-radius:12px!important;}
+</style>
 <style id="n28-theme-cartoon">
 /* ═══ Téma Cartoon: hrubé obrysy, plné posunuté tiene, pastelové farby (v186) ═══ */
 [data-theme="cartoon"]{
@@ -1631,6 +1656,14 @@ html:not(.app-ready) body:not(.logged-out) #n28-bootmark{display:flex;animation:
             <option value="sage-dark">Šalvia (tmavá)</option>
             <option value="cartoon">Cartoon</option>
             <option value="cartoon-dark">Cartoon (tmavá)</option>
+            <option value="sk-claude">Claude (tmavá)</option>
+            <option value="sk-claude-l">Claude (svetlá)</option>
+            <option value="sk-jira">Jira (tmavá)</option>
+            <option value="sk-jira-l">Jira (svetlá)</option>
+            <option value="sk-github">GitHub (tmavá)</option>
+            <option value="sk-github-l">GitHub (svetlá)</option>
+            <option value="sk-linear">Linear (tmavá)</option>
+            <option value="sk-linear-l">Linear (svetlá)</option>
             <option value="light">Svetlá</option>
           </select>
         </div>
@@ -1985,11 +2018,11 @@ function showToast(msg, type='info', duration=3500) {
 }
 
 // ─── THEME ───────────────────────────────────────────────────────────────────
-let themeMode = (() => { try { const v = localStorage.getItem('n28-theme'); return ['dark','gray','modern','light','sage','sage-dark','cartoon','cartoon-dark'].includes(v) ? v : 'dark'; } catch (e) { return 'dark'; } })();
-let dark = !['light','sage','cartoon'].includes(themeMode);
-const THEME_COLOR = { dark:'#0f0f0f', gray:'#262624', modern:'#1f1e1c', light:'#f8f8f5', sage:'#efebe4', 'sage-dark':'#191c17', cartoon:'#fff4dc', 'cartoon-dark':'#1d1a16' };
+let themeMode = (() => { try { const v = localStorage.getItem('n28-theme'); return ['dark','gray','modern','light','sage','sage-dark','cartoon','cartoon-dark'].includes(v) || /^sk-(claude|jira|github|linear)(-l)?$/.test(v) ? v : 'dark'; } catch (e) { return 'dark'; } })();
+let dark = !(['light','sage','cartoon'].includes(themeMode) || /^sk-.*-l$/.test(themeMode));
+const THEME_COLOR = { dark:'#0f0f0f', gray:'#262624', modern:'#1f1e1c', light:'#f8f8f5', sage:'#efebe4', 'sage-dark':'#191c17', cartoon:'#fff4dc', 'cartoon-dark':'#1d1a16', 'sk-claude':'#262624', 'sk-claude-l':'#faf9f5', 'sk-jira':'#1d2125', 'sk-jira-l':'#f7f8f9', 'sk-github':'#0d1117', 'sk-github-l':'#f6f8fa', 'sk-linear':'#0f1011', 'sk-linear-l':'#f9f9fb' };
 function applyTheme() {
-  dark = !['light','sage','cartoon'].includes(themeMode);
+  dark = !(['light','sage','cartoon'].includes(themeMode) || /^sk-.*-l$/.test(themeMode));
   document.documentElement.setAttribute('data-theme', themeMode);
   if (themeMode.startsWith('cartoon') && !document.getElementById('n28-cartoon-fonts')) { const l = document.createElement('link'); l.id = 'n28-cartoon-fonts'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap'; document.head.appendChild(l); }
   if (themeMode.startsWith('sage') && !document.getElementById('n28-sage-fonts')) { const l = document.createElement('link'); l.id = 'n28-sage-fonts'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap'; document.head.appendChild(l); }
