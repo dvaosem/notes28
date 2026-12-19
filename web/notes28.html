@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v226">
+<meta name="n28-build" content="n28-v227">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -1255,6 +1255,21 @@ html[data-theme^="sk-"][data-theme$="-l"] body .note-card.card-tint{background-i
 :is([data-theme^="sk-jira"],[data-theme^="sk-github"]){--radius:8px;--radius-sm:6px;--radius-lg:12px;}:is([data-theme^="sk-jira"],[data-theme^="sk-github"]) .note-card{border-radius:8px!important;}
 [data-theme^="sk-linear"]{--radius:12px;--radius-sm:8px;--radius-lg:16px;}[data-theme^="sk-linear"] .note-card{border-radius:12px!important;}
 </style>
+<style id="n28-nav-dock">
+/* Flow – pevná spodná lišta s popiskami (štýl hl28) */
+@media(max-width:999px){
+  html[data-layout="flow"][data-nav="dock"] #flow-nav{left:0!important;right:0!important;bottom:0!important;height:calc(66px + env(safe-area-inset-bottom,0px))!important;padding:0 max(6px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(6px,env(safe-area-inset-left,0px))!important;border-radius:0!important;border:0!important;border-top:1px solid var(--border)!important;background:color-mix(in srgb,var(--bg) 92%,transparent)!important;backdrop-filter:blur(18px) saturate(140%)!important;-webkit-backdrop-filter:blur(18px) saturate(140%)!important;box-shadow:none!important;align-items:stretch;justify-content:space-around;}
+  html[data-layout="flow"][data-nav="dock"] #flow-nav button{position:relative;flex:1 1 0;flex-direction:column;gap:5px;height:auto;min-width:0;padding:9px 2px 7px;border-radius:0;background:none!important;color:var(--text2);}
+  html[data-layout="flow"][data-nav="dock"] #flow-nav button svg{width:23px;height:23px;}
+  html[data-layout="flow"][data-nav="dock"] #flow-nav button span{display:block;font-size:.6rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;line-height:1.3;padding-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+  html[data-layout="flow"][data-nav="dock"] #flow-nav button.on{color:var(--text)!important;}
+  html[data-layout="flow"][data-nav="dock"] #flow-nav button.on::before{content:'';position:absolute;top:-1px;left:50%;width:42px;height:3px;margin-left:-21px;border-radius:0 0 3px 3px;background:var(--text);}
+  html[data-layout="flow"][data-nav="dock"] #flow-nav .fn-plus{flex:0 0 auto;align-self:center;width:48px;height:48px;padding:0;margin:0 4px;border-radius:16px;background:var(--accent-default)!important;color:var(--accent-text)!important;}
+  html[data-layout="flow"][data-nav="dock"] #flow-nav .fn-plus::before{display:none;}
+  html[data-layout="flow"][data-nav="dock"] #flow-fade-bot{display:none!important;}
+  html[data-layout="flow"][data-nav="dock"] .notes-wrap{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))!important;}
+}
+</style>
 <style id="n28-theme-cartoon">
 /* ═══ Téma Cartoon: hrubé obrysy, plné posunuté tiene, pastelové farby (v186) ═══ */
 [data-theme="cartoon"]{
@@ -1671,7 +1686,8 @@ html[data-theme^="sk-"][data-theme$="-l"] body .note-card.card-tint{background-i
           <span class="set-t">Rozloženie<small class="set-d">Flow: spodná lišta, prehľad Dnes, pripnuté hore (telefón)</small></span>
           <select id="settings-layout-select" class="meta-pill" aria-label="Rozloženie" style="min-width:8.5rem;">
             <option value="classic">Klasické</option>
-            <option value="flow">Flow (nové)</option>
+            <option value="flow">Flow – plávajúca lišta</option>
+            <option value="flow-dock">Flow – pevná lišta s popiskami</option>
           </select>
         </div>
         <div class="set-row">
@@ -2019,6 +2035,19 @@ function showToast(msg, type='info', duration=3500) {
 
 // ─── THEME ───────────────────────────────────────────────────────────────────
 let themeMode = (() => { try { const v = localStorage.getItem('n28-theme'); return ['dark','gray','modern','light','sage','sage-dark','cartoon','cartoon-dark'].includes(v) || /^sk-(claude|jira|github|linear)(-l)?$/.test(v) ? v : 'dark'; } catch (e) { return 'dark'; } })();
+// Sync skinu s ostatnými appkami dvaosem.com (shared/skins28.js → localStorage 'dvaosem-skin')
+const N28_SKINS = ['claude','claude-l','jira','jira-l','github','github-l','linear','linear-l'];
+function n28SkinFromShared() {
+  try {
+    const sh = localStorage.getItem('dvaosem-skin') || '', seen = localStorage.getItem('n28-skin-seen');
+    if (seen === null && !sh) return null;
+    if (sh === (seen || '')) return null;
+    if (N28_SKINS.includes(sh)) return 'sk-' + sh;
+    if (themeMode.startsWith('sk-')) return 'dark';
+  } catch (e) {}
+  return null;
+}
+themeMode = n28SkinFromShared() || themeMode;
 let dark = !(['light','sage','cartoon'].includes(themeMode) || /^sk-.*-l$/.test(themeMode));
 const THEME_COLOR = { dark:'#0f0f0f', gray:'#262624', modern:'#1f1e1c', light:'#f8f8f5', sage:'#efebe4', 'sage-dark':'#191c17', cartoon:'#fff4dc', 'cartoon-dark':'#1d1a16', 'sk-claude':'#262624', 'sk-claude-l':'#faf9f5', 'sk-jira':'#1d2125', 'sk-jira-l':'#f7f8f9', 'sk-github':'#0d1117', 'sk-github-l':'#f6f8fa', 'sk-linear':'#0f1011', 'sk-linear-l':'#f9f9fb' };
 function applyTheme() {
@@ -2031,7 +2060,11 @@ function applyTheme() {
   if (icon) icon.innerHTML = dark
     ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>'
     : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="1.5" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22.5"/><line x1="4.2" y1="4.2" x2="6" y2="6"/><line x1="18" y1="18" x2="19.8" y2="19.8"/><line x1="1.5" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22.5" y2="12"/><line x1="4.2" y1="19.8" x2="6" y2="18"/><line x1="18" y1="6" x2="19.8" y2="4.2"/></svg>';
-  try { localStorage.setItem('n28-theme', themeMode); } catch (e) {}
+  try { localStorage.setItem('n28-theme', themeMode);
+    const sk = themeMode.startsWith('sk-') ? themeMode.slice(3) : '';
+    if (sk) localStorage.setItem('dvaosem-skin', sk); else localStorage.removeItem('dvaosem-skin');
+    localStorage.setItem('n28-skin-seen', sk);
+  } catch (e) {}
   document.documentElement.style.background = THEME_COLOR[themeMode];
   try { if (window.AndroidBridge && AndroidBridge.setBg) AndroidBridge.setBg(THEME_COLOR[themeMode]); } catch (e) {}
   const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', THEME_COLOR[themeMode]);
@@ -2039,6 +2072,9 @@ function applyTheme() {
 }
 applyTheme();
 document.getElementById('settings-theme-select')?.addEventListener('change', e => { themeMode = e.target.value; applyTheme(); });
+function n28SkinCheck() { const t = n28SkinFromShared(); if (t && t !== themeMode) { themeMode = t; applyTheme(); } }
+window.addEventListener('storage', e => { if (e.key === 'dvaosem-skin') n28SkinCheck(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') n28SkinCheck(); });
 
 // ─── FONT (výber písma v Nastaveniach) ───────────────────────────────────────
 // "default" = pôvodný vzhľad (telo systémové, nadpisy so pätkami). Ostatné = jedno bezpätkové písmo všade.
@@ -8845,15 +8881,16 @@ function addResurface() {
 // ═══ ROZLOŽENIE FLOW – spodná lišta, prehľad Dnes, pripnuté (v173) ═══════════
 (function(){
   const LKEY='n28-layout';
-  const layout=()=>{ try{ return localStorage.getItem(LKEY)==='flow'?'flow':'classic'; }catch(e){ return 'classic'; } };
+  const lraw=()=>{ try{ const v=localStorage.getItem(LKEY); return v==='flow'||v==='flow-dock'?v:'classic'; }catch(e){ return 'classic'; } };
+  const layout=()=>lraw()==='classic'?'classic':'flow';
   const I=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
   const nav=document.createElement('nav'); nav.id='flow-nav'; nav.setAttribute('aria-label','Navigácia');
   nav.innerHTML=
     '<button type="button" data-a="notes" class="on" aria-label="Záložky">'+I('<path d="M12 3 2.5 8 12 13l9.5-5L12 3Z"/><path d="m2.5 12.5 9.5 5 9.5-5"/><path d="m2.5 17 9.5 5 9.5-5"/>')+'<span>Záložky</span></button>'+
-    '<button type="button" data-a="cal" aria-label="Kalendár">'+I('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')+'</button>'+
+    '<button type="button" data-a="cal" aria-label="Kalendár">'+I('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')+'<span>Kalendár</span></button>'+
     '<button type="button" data-a="add" class="fn-plus" aria-label="Nová poznámka">'+I('<path d="M12 5v14M5 12h14"/>')+'</button>'+
-    '<button type="button" data-a="search" aria-label="Hľadať">'+I('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')+'</button>'+
-    '<button type="button" data-a="set" aria-label="Nastavenia">'+I('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>')+'</button>';
+    '<button type="button" data-a="search" aria-label="Hľadať">'+I('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')+'<span>Hľadať</span></button>'+
+    '<button type="button" data-a="set" aria-label="Nastavenia">'+I('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>')+'<span>Nastavenia</span></button>';
   document.body.appendChild(nav);
   // jemné rozmazanie obsahu, ktorý zachádza pod hornú a spodnú lištu
   ['top','bot'].forEach(k=>{ const f=document.createElement('div'); f.id='flow-fade-'+k; f.setAttribute('aria-hidden','true'); document.body.appendChild(f); });
@@ -8921,7 +8958,8 @@ function addResurface() {
 
   function apply(){
     document.documentElement.setAttribute('data-layout',layout());
-    const s=document.getElementById('settings-layout-select'); if(s) s.value=layout();
+    document.documentElement.setAttribute('data-nav',lraw()==='flow-dock'?'dock':'float');
+    const s=document.getElementById('settings-layout-select'); if(s) s.value=lraw();
     refreshToday();
   }
   document.getElementById('settings-layout-select')?.addEventListener('change',e=>{ try{ localStorage.setItem(LKEY,e.target.value); }catch(err){} apply(); });
