@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v238">
+<meta name="n28-build" content="n28-v239">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -1296,7 +1296,7 @@ html[data-theme^="sk-"][data-theme$="-l"] body .note-card.card-tint{background-i
 html body #modal #modal-save.n28-sv-close,html[data-theme] body #modal #modal-save.n28-sv-close{background:color-mix(in srgb,var(--text) 12%,transparent)!important;color:var(--text)!important;box-shadow:none!important;border-color:transparent!important;}
 #modal-save{transition:background .2s,color .2s;white-space:nowrap;}
 </style>
-<style id="n28-v238">
+<style id="n28-v239">
 /* prezentácia (v237) */
 #n28-pres{position:fixed;inset:0;z-index:5000;background:var(--bg);color:var(--text);display:flex;flex-direction:column;}
 #n28-pres .pr-top{display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem calc(.7rem) 1.2rem;padding-top:calc(.7rem + env(safe-area-inset-top,0px));border-bottom:1px solid color-mix(in srgb,var(--text) 9%,transparent);}
@@ -1351,6 +1351,27 @@ html body #modal #modal-save.n28-sv-close,html[data-theme] body #modal #modal-sa
   #modal-more-menu .mm-del .more-menu-item{font-size:.95rem!important;padding:.75rem .4rem!important;}
 }
 @keyframes mmUp{from{transform:translateY(30%);opacity:.4}to{transform:none;opacity:1}}
+
+#modal-more-menu .mm-gh .mm-gn{white-space:nowrap;}
+#modal-more-menu .mm-gh .mm-gi{display:inline-flex;align-items:center;justify-content:center;}
+#modal-more-menu .mm-gh .mm-gi svg{width:13px;height:13px;}
+#modal-more-menu .mm-gh .mm-ch svg{width:16px;height:16px;display:block;}
+#modal-more-menu .mm-quick .more-menu-item{color:var(--text)!important;}
+@media(max-width:999px){
+  #modal-more-menu .mm-gh{border-top:0!important;padding:.55rem .3rem!important;font-size:.92rem!important;font-weight:500!important;border-radius:12px;}
+  #modal-more-menu .mm-g + .mm-g{border-top:1px solid color-mix(in srgb,var(--text) 7%,transparent);}
+  #modal-more-menu .mm-quick{padding-bottom:.6rem;margin-bottom:.3rem!important;border-bottom:1px solid color-mix(in srgb,var(--text) 7%,transparent);}
+  #modal-more-menu .mm-gh .mm-gi{width:32px!important;height:32px;border-radius:10px;background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text2);flex-shrink:0;}
+  #modal-more-menu .mm-gh .mm-gi svg{width:17px;height:17px;}
+  #modal-more-menu .mm-g.open .mm-gi{background:color-mix(in srgb,var(--accent-default) 20%,transparent);color:var(--accent-default);}
+  #modal-more-menu .mm-gh .mm-hint{font-size:.72rem!important;opacity:.8;}
+  #modal-more-menu .mm-items{padding:0 0 .35rem;}
+  #modal-more-menu .mm-items .more-menu-item{padding:.6rem .6rem .6rem 3.05rem!important;font-size:.9rem!important;border-radius:10px;}
+  #modal-more-menu .mm-items .more-menu-item svg{margin-right:.25rem!important;opacity:.75;}
+  #modal-more-menu .mm-del{border-top:1px solid color-mix(in srgb,var(--text) 7%,transparent)!important;}
+  #modal-more-menu .mm-del .more-menu-item{padding:.7rem .3rem!important;}
+  #modal-more-menu .mm-quick .more-menu-item{background:color-mix(in srgb,var(--text) 6%,transparent);font-weight:500;}
+}
 </style>
 <style id="n28-theme-cartoon">
 /* ═══ Téma Cartoon: hrubé obrysy, plné posunuté tiene, pastelové farby (v186) ═══ */
@@ -11326,10 +11347,10 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && n2
   const home=menu.parentElement;
   const QUICK=['modal-pin','modal-present','modal-collab','modal-archive'];
   const GROUPS=[
-    {k:'ai',i:'✨',n:'AI',ids:['modal-ai','modal-tasks-ai','modal-ask-claude']},
-    {k:'view',i:'👁',n:T('Zobrazenie','View'),ids:['modal-focus-btn','modal-popout']},
-    {k:'exp',i:'⬇',n:T('Export a kópia','Export & copy'),ids:['modal-export-pdf','modal-export-word','modal-duplicate']},
-    {k:'prot',i:'🔒',n:T('Ochrana a história','Protection & history'),ids:['modal-history','modal-cancel','modal-lock','modal-protect','modal-unprotect','modal-locknow']}
+    {k:'ai',i:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9.5l-4.7 1.9L12 16l-1.8-4.6L5.5 9.5l4.7-1.9z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>',n:'AI',ids:['modal-ai','modal-tasks-ai','modal-ask-claude']},
+    {k:'view',i:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',n:T('Zobrazenie','View'),ids:['modal-focus-btn','modal-popout']},
+    {k:'exp',i:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>',n:T('Export a kópia','Export & copy'),ids:['modal-export-pdf','modal-export-word','modal-duplicate']},
+    {k:'prot',i:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',n:T('Ochrana a história','Protection & history'),ids:['modal-history','modal-cancel','modal-lock','modal-protect','modal-unprotect','modal-locknow']}
   ];
   const isMob=()=>window.matchMedia('(max-width:999px)').matches;
   const vis=el=>el&&el.style.display!=='none'&&getComputedStyle(el).display!=='none';
@@ -11343,11 +11364,11 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && n2
     const pin=document.getElementById('modal-pin');
     if(pin){ const sync=()=>pin.classList.toggle('on',pin.style.opacity==='1'); new MutationObserver(sync).observe(pin,{attributes:true,attributeFilter:['style'],childList:true,subtree:true,characterData:true}); sync(); }
     const frag=document.createDocumentFragment(); frag.appendChild(quick);
-    GROUPS.concat([{k:'other',i:'⋯',n:T('Ďalšie','More'),ids:[]}]).forEach(g=>{
+    GROUPS.concat([{k:'other',i:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>',n:T('Ďalšie','More'),ids:[]}]).forEach(g=>{
       const w=document.createElement('div'); w.className='mm-g'; w.dataset.g=g.k;
       const h=document.createElement('button'); h.type='button'; h.className='mm-gh';
-      h.innerHTML='<span class="mm-gi"></span><span class="mm-gn"></span><span class="mm-hint"></span><span class="mm-ch">›</span>';
-      h.querySelector('.mm-gi').textContent=g.i; h.querySelector('.mm-gn').textContent=g.n;
+      h.innerHTML='<span class="mm-gi"></span><span class="mm-gn"></span><span class="mm-hint"></span><span class="mm-ch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>';
+      h.querySelector('.mm-gi').innerHTML=g.i; h.querySelector('.mm-gn').textContent=g.n;
       const it=document.createElement('div'); it.className='mm-items';
       g.ids.forEach(id=>{ const b=document.getElementById(id); if(b) it.appendChild(b); });
       w.appendChild(h); w.appendChild(it); frag.appendChild(w); groupsEl[g.k]=w;
