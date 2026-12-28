@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v236">
+<meta name="n28-build" content="n28-v237">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -1296,6 +1296,30 @@ html[data-theme^="sk-"][data-theme$="-l"] body .note-card.card-tint{background-i
 html body #modal #modal-save.n28-sv-close,html[data-theme] body #modal #modal-save.n28-sv-close{background:color-mix(in srgb,var(--text) 12%,transparent)!important;color:var(--text)!important;box-shadow:none!important;border-color:transparent!important;}
 #modal-save{transition:background .2s,color .2s;white-space:nowrap;}
 </style>
+<style id="n28-v237">
+/* prezentácia (v237) */
+#n28-pres{position:fixed;inset:0;z-index:5000;background:var(--bg);color:var(--text);display:flex;flex-direction:column;}
+#n28-pres .pr-top{display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem calc(.7rem) 1.2rem;padding-top:calc(.7rem + env(safe-area-inset-top,0px));border-bottom:1px solid color-mix(in srgb,var(--text) 9%,transparent);}
+#n28-pres .pr-title{flex:1;font-family:var(--font-head);font-weight:800;font-size:1.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#n28-pres .pr-body{flex:1;overflow:auto;padding:1.4rem clamp(1rem,6vw,5rem) 40vh;font-size:clamp(1.15rem,2.2vw,1.6rem);line-height:1.6;}
+#n28-pres .pr-body ul,#n28-pres .pr-body ol{padding-left:1.6em;margin:.2em 0;}
+#n28-pres .pr-body li{margin:.15em 0;transition:opacity .25s,background .25s;border-radius:10px;}
+#n28-pres .pr-body.pr-dim li:not(.pr-main):not(.pr-main li){opacity:.38;}
+#n28-pres .pr-body .pr-main{background:color-mix(in srgb,var(--accent-default) 8%,transparent);box-shadow:inset 4px 0 0 var(--accent-default);margin-left:-.5em;padding-left:.5em;}
+#n28-pres .pr-body .pr-cur{background:color-mix(in srgb,var(--accent-default) 22%,transparent);}
+#n28-pres .pr-body ul>li.pr-main::marker{content:"▶  ";color:var(--accent-default);font-size:.75em;}
+#n28-pres .pr-body a{color:var(--accent-default);}
+#n28-pres .pr-bar{display:flex;align-items:center;justify-content:center;gap:.8rem;padding:.6rem 1rem calc(.6rem + env(safe-area-inset-bottom,0px));border-top:1px solid color-mix(in srgb,var(--text) 9%,transparent);}
+#n28-pres button{background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--text);border:0;border-radius:999px;min-width:44px;height:44px;font-size:1.1rem;cursor:pointer;font-family:var(--font-body);}
+#n28-pres .pr-n{min-width:70px;text-align:center;color:var(--text2);font-size:.9rem;font-variant-numeric:tabular-nums;}
+#n28-pres .pr-dimb.on{background:var(--accent-default);color:var(--accent-text,#fff);}
+/* dátumy v texte (v237) */
+::highlight(n28-date){text-decoration:underline dotted;text-decoration-color:var(--accent-default);text-decoration-thickness:2px;text-underline-offset:3px;color:var(--accent-default);}
+#n28-datepop{position:fixed;z-index:4000;background:var(--surface2,#333);color:var(--text);border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:.35rem;display:flex;flex-direction:column;min-width:210px;font-size:.88rem;}
+#n28-datepop .dp-h{padding:.35rem .6rem .25rem;color:var(--text2);font-size:.76rem;}
+#n28-datepop button{display:flex;align-items:center;gap:.5rem;background:none;border:0;color:var(--text);padding:.55rem .6rem;border-radius:9px;cursor:pointer;font:inherit;text-align:left;}
+#n28-datepop button:hover{background:var(--surface,rgba(255,255,255,.06));}
+</style>
 <style id="n28-theme-cartoon">
 /* ═══ Téma Cartoon: hrubé obrysy, plné posunuté tiene, pastelové farby (v186) ═══ */
 [data-theme="cartoon"]{
@@ -1546,6 +1570,8 @@ html body #modal #modal-save.n28-sv-close,html[data-theme] body #modal #modal-sa
           <button id="modal-more-btn" class="modal-icon-btn" title="Viac"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>
           <div id="modal-more-menu" style="display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:.4rem;box-shadow:0 8px 32px rgba(0,0,0,.45);min-width:170px;z-index:30;">
             <button id="modal-focus-btn" class="more-menu-item" title="Fokus režim — skryť panel"><span id="modal-focus-icon" style="display:inline-flex;margin-right:.4rem;"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></span><span id="modal-focus-label">Fokus režim</span></button>
+            <button id="modal-present" class="more-menu-item" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-right:.4rem;vertical-align:-2px;"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M10 7l5 3-5 3z"/></svg>Prezentovať</button>
+            <button id="modal-tasks-ai" class="more-menu-item" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-right:.4rem;vertical-align:-2px;"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Úlohy zo zápisu (AI)</button>
             <button id="modal-cancel" class="more-menu-item" type="button" title="Vráti poznámku do stavu pri otvorení"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-right:.4rem;vertical-align:-2px;"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Vrátiť zmeny</button>
             <button id="modal-pin" class="more-menu-item" style="opacity:.35" title="Pripnúť"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-right:.4rem;vertical-align:-2px;"><line x1="12" y1="17" x2="12" y2="22"/><path d="M9 4h6l-1 7 3 2v1H7v-1l3-2-1-7Z"/></svg>Pripnúť</button>
             <hr style="border:none;border-top:1px solid var(--border);margin:.3rem 0;">
@@ -3156,6 +3182,7 @@ function subscribeNotes() {
       if (sp.get('quick') === '1') { _noteParamHandled = true; openQuickNote(); setTimeout(() => { window.__n28Cold = false; bootReady(); }, 120); }
       else if (sp.get('draw') === '1') { _noteParamHandled = true; window.__n28Cold = true; if (window.n28Draw) window.n28Draw(); setTimeout(() => { window.__n28Cold = false; bootReady(); }, 250); }
       else if (sp.get('newlist') === '1') { _noteParamHandled = true; window.__n28Cold = true; if (window.n28NewList) window.n28NewList(); setTimeout(() => { window.__n28Cold = false; bootReady(); }, 200); }
+      else if (sp.get('share') === '1' || sp.has('url') || sp.has('text')) { _noteParamHandled = true; const raw = [sp.get('url'), sp.get('text'), sp.get('title')].filter(Boolean).join(' '); const m = raw.match(/https?:\/\/[^\s<>"']+/i); try { history.replaceState(null, '', location.pathname); } catch (e) {} if (m) receiveSharedUrl(m[0]); else if (raw.trim()) showToast('Zdieľaný text neobsahuje odkaz', 'info'); }
       else if (sp.get('scan') === '1') { _noteParamHandled = true; setTimeout(() => { if (window.n28Scan) window.n28Scan(); }, 500); }
       else if (noteParam) { _noteParamHandled = true; openNoteById(noteParam); }
     }
@@ -3603,15 +3630,20 @@ function n28LkAction(a, e) {
   const copy = () => { (navigator.clipboard ? navigator.clipboard.writeText(href) : Promise.reject()).then(() => showToast('Odkaz skopírovaný', 'success', 1800)).catch(() => { try { const t = document.createElement('textarea'); t.value = href; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); showToast('Odkaz skopírovaný', 'success', 1800); } catch (x) { showToast('Kopírovanie zlyhalo', 'error'); } }); };
   if (dx > 68) { if (navigator.share) navigator.share({ title: name, url: href }).catch(() => {}); else copy(); return true; }
   if (dx > 34) { copy(); return true; }
-  if (!a.classList.contains('n28-lk-del')) { a.classList.add('n28-lk-del'); showToast('Ťukni znova na vymazanie', 'info', 2500); setTimeout(() => a.classList.remove('n28-lk-del'), 3000); return true; }
   let el = a; const pd = a.parentElement;
   if (pd && pd !== editor && pd.tagName === 'DIV' && !pd.textContent.replace(a.textContent, '').trim() && pd.querySelectorAll('a,img').length === 1) el = pd;
   const prevDay = (() => { let p = el.previousElementSibling; return p && p.classList.contains('n28-day') ? p : null; })();
+  const par = el.parentNode, nxt = el.nextSibling; let dayPar = null, dayNxt = null;
   el.remove();
-  if (prevDay) { const nx = prevDay.nextElementSibling; if (!nx || nx.classList.contains('n28-day') || !nx.querySelector('a.n28-lk')) prevDay.remove(); }
+  if (prevDay) { const nx = prevDay.nextElementSibling; if (!nx || nx.classList.contains('n28-day') || !nx.querySelector('a.n28-lk')) { dayPar = prevDay.parentNode; dayNxt = prevDay.nextSibling; prevDay.remove(); } }
   try { n28LinkFilterBar(editor); } catch (x) {}
   editor.dispatchEvent(new Event('input', { bubbles: true }));
-  showToast('Odkaz vymazaný', 'info', 1800);
+  // v237: žiadny dvojitý ťuk — zmaže hneď, 6 s sa dá vrátiť
+  showUndoToast('Odkaz vymazaný', () => {
+    try { if (dayPar) dayPar.insertBefore(prevDay, dayNxt && dayNxt.parentNode === dayPar ? dayNxt : null); par.insertBefore(el, nxt && nxt.parentNode === par ? nxt : (dayPar && prevDay.parentNode === par ? prevDay.nextSibling : null)); } catch (x) { editor.appendChild(el); }
+    try { n28LinkFilterBar(editor); } catch (x) {}
+    editor.dispatchEvent(new Event('input', { bubbles: true }));
+  });
   return true;
 }
 // aktuálny bod (prezentácia): hlavná odrážka zvýraznená akcentom + šípka, aktuálny podbod podfarbený (v234)
@@ -3650,6 +3682,148 @@ function n28LkAction(a, e) {
   new MutationObserver(() => { if (!modal.classList.contains('open')) { st.textContent = ''; last = ''; } }).observe(modal, { attributes: true, attributeFilter: ['class'] });
   window.n28FocusClear = () => { st.textContent = ''; last = ''; };
 })();
+// ═══ v237: prezentácia · dátumy v texte · úlohy zo zápisu (AI) · zdieľanie do PWA ═══
+// ── PREZENTÁCIA: celá obrazovka, len čítanie, bod po bode (šípky / medzerník / ťuk vľavo-vpravo) ──
+(function () {
+  let ov = null, steps = [], idx = 0, wl = null, dim = false;
+  const mainOf = li => { for (;;) { const L = li.parentElement; const P = L && L.parentElement; if (!P || P.classList.contains('pr-body')) return li;
+    if (P.tagName === 'LI') { li = P; continue; } const pv = L.previousElementSibling; if (/^(UL|OL)$/.test(P.tagName) && pv && pv.tagName === 'LI') { li = pv; continue; } return li; } };
+  const show = () => {
+    const body = ov.querySelector('.pr-body');
+    body.querySelectorAll('.pr-main,.pr-cur').forEach(x => x.classList.remove('pr-main', 'pr-cur'));
+    const el = steps[idx]; if (!el) return;
+    if (el.tagName === 'LI') { const m = mainOf(el); m.classList.add('pr-main'); if (m !== el) el.classList.add('pr-cur'); const sib = m.nextElementSibling; if (sib && /^(UL|OL)$/.test(sib.tagName)) sib.querySelectorAll('li').forEach(x => x.classList.add('pr-main-sub')); }
+    else el.classList.add('pr-main');
+    ov.querySelector('.pr-n').textContent = (idx + 1) + ' / ' + steps.length;
+    const r = el.getBoundingClientRect(), br = body.getBoundingClientRect();
+    body.scrollTo({ top: body.scrollTop + r.top - br.top - br.height * 0.3, behavior: 'smooth' });
+  };
+  const go = d => { if (!steps.length) return; idx = Math.max(0, Math.min(steps.length - 1, idx + d)); show(); };
+  const close = () => { if (!ov) return; ov.remove(); ov = null; document.removeEventListener('keydown', key, true); try { wl && wl.release(); } catch (e) {} wl = null; try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} };
+  const key = e => { if (!ov) return; const k = e.key;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); e.stopPropagation(); go(1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); e.stopPropagation(); go(-1); }
+    else if (k === 'Home') { e.preventDefault(); idx = 0; show(); } else if (k === 'End') { e.preventDefault(); idx = steps.length - 1; show(); }
+    else if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
+  window.n28Present = () => {
+    if (ov) return;
+    try { editor.querySelectorAll('.check-cb').forEach(cb => { if (cb.checked) cb.setAttribute('checked', ''); else cb.removeAttribute('checked'); }); } catch (e) {}
+    ov = document.createElement('div'); ov.id = 'n28-pres';
+    ov.innerHTML = '<div class="pr-top"><div class="pr-title"></div><button type="button" class="pr-dimb" title="Stlmiť ostatné body">◐</button><button type="button" class="pr-x" title="Ukončiť (Esc)">✕</button></div><div class="pr-body"></div><div class="pr-bar"><button type="button" class="pr-p" aria-label="Predchádzajúci">‹</button><span class="pr-n"></span><button type="button" class="pr-nx" aria-label="Ďalší">›</button></div>';
+    ov.querySelector('.pr-title').textContent = inputTitle.value.trim() || 'Poznámka';
+    const body = ov.querySelector('.pr-body'); body.innerHTML = sanitizeHtml(editor.innerHTML);
+    body.querySelectorAll('[contenteditable]').forEach(x => x.removeAttribute('contenteditable'));
+    body.querySelectorAll('input').forEach(x => x.disabled = true);
+    document.body.appendChild(ov);
+    // kroky: každá odrážka + neprázdne bloky mimo zoznamov
+    steps = [...body.querySelectorAll('li, .pr-body > div, .pr-body > p, .pr-body > h1, .pr-body > h2, .pr-body > h3, .pr-body > .check-row')].filter(x => x.tagName === 'LI' || ((x.textContent || '').trim() && !x.querySelector('li')));
+    // začni na bode, kde bol kurzor
+    idx = 0; try { const sel = getSelection(); let n = sel && sel.rangeCount && sel.getRangeAt(0).startContainer; n = n && n.nodeType === 3 ? n.parentElement : n;
+      const li = n && editor.contains(n) && n.closest('li'); if (li) { const all = [...editor.querySelectorAll('li')]; const k = all.indexOf(li); const pl = [...body.querySelectorAll('li')][k]; const si = steps.indexOf(pl); if (si >= 0) idx = si; } } catch (e) {}
+    ov.querySelector('.pr-x').onclick = close; ov.querySelector('.pr-p').onclick = () => go(-1); ov.querySelector('.pr-nx').onclick = () => go(1);
+    ov.querySelector('.pr-dimb').onclick = e => { dim = !dim; body.classList.toggle('pr-dim', dim); e.currentTarget.classList.toggle('on', dim); };
+    body.classList.toggle('pr-dim', dim); ov.querySelector('.pr-dimb').classList.toggle('on', dim);
+    body.addEventListener('click', e => { if (e.target.closest('a')) return; const li = e.target.closest('li'); const si = li ? steps.indexOf(li) : -1; if (si >= 0 && si !== idx) { idx = si; show(); return; } go(e.clientX > window.innerWidth / 2 ? 1 : -1); });
+    document.addEventListener('keydown', key, true);
+    try { document.activeElement && document.activeElement.blur(); } catch (e) {}
+    try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(x => wl = x).catch(() => {}); } catch (e) {}
+    try { if (window.matchMedia('(min-width:1000px)').matches && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
+    if (!steps.length) showToast('Poznámka nemá body na prezentovanie', 'info', 2000);
+    requestAnimationFrame(show);
+  };
+  document.getElementById('modal-present').onclick = () => { try { document.getElementById('modal-more-menu').style.display = 'none'; } catch (e) {} window.n28Present(); };
+  window.addEventListener('popstate', close);
+})();
+
+// ── DÁTUMY V TEXTE: „12.1.2027“, „4.1.“, „1.1. 3:30“ sú podčiarknuté; ťuk → pripomienka v N28 alebo Google Kalendár ──
+(function () {
+  if (!window.CSS || !CSS.highlights || typeof Highlight === 'undefined') return;
+  const RX = /(^|[\s(„"'–-])(\d{1,2}\.\s?\d{1,2}(?:\.(?:\s?(?:\d{4}|\d{2})(?!\d))?|(?=[\s,;)–-]|$)))(?:(\s*(?:o|at|,|–|-)?\s*)(\d{1,2})[:.](\d{2})(?!\d))?/g;
+  let hits = [], tmr = 0;
+  const pad = n => String(n).padStart(2, '0');
+  const scan = () => {
+    hits = []; const ranges = [];
+    if (!modal.classList.contains('open')) { CSS.highlights.delete('n28-date'); return; }
+    const tw = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement && n.parentElement.closest('a,.n28-day,code,pre') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const now = new Date(); now.setHours(0, 0, 0, 0);
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+      const t = n.textContent; if (!/\d\.\s?\d/.test(t)) continue; RX.lastIndex = 0; let m;
+      while ((m = RX.exec(t))) {
+        const dm = m[2].match(/^(\d{1,2})\.\s?(\d{1,2})(?:\.\s?(\d{2,4}))?/); if (!dm) continue;
+        const d = +dm[1], mo = +dm[2]; if (d < 1 || d > 31 || mo < 1 || mo > 12) continue;
+        let y = dm[3] ? +dm[3] : 0; if (y && y < 100) y += 2000;
+        if (!y) { y = now.getFullYear(); const dt0 = new Date(y, mo - 1, d); if (dt0 < now && (now - dt0) > 30 * 864e5) y++; }
+        const dt = new Date(y, mo - 1, d); if (dt.getMonth() !== mo - 1) continue;
+        let hh = m[4] != null ? +m[4] : -1, mi = m[5] != null ? +m[5] : 0; const okT = hh >= 0 && hh <= 23 && mi <= 59;
+        const st = m.index + m[1].length; const en = okT ? m.index + m[0].length : st + m[2].length; if (!okT) { hh = -1; mi = 0; }
+        const r = document.createRange(); try { r.setStart(n, st); r.setEnd(n, en); } catch (e) { continue; }
+        ranges.push(r); hits.push({ r, iso: y + '-' + pad(mo) + '-' + pad(d), time: hh >= 0 ? pad(hh) + ':' + pad(mi) : '', node: n });
+      }
+    }
+    if (ranges.length) CSS.highlights.set('n28-date', new Highlight(...ranges)); else CSS.highlights.delete('n28-date');
+  };
+  const later = () => { clearTimeout(tmr); tmr = setTimeout(scan, 450); };
+  editor.addEventListener('input', later);
+  let wasOpen = false; new MutationObserver(() => { const o = modal.classList.contains('open'); if (o !== wasOpen) { wasOpen = o; if (o) setTimeout(scan, 300); else { CSS.highlights.delete('n28-date'); closePop(); } } }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+  let pop = null; const closePop = () => { if (pop) { pop.remove(); pop = null; } };
+  document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target)) closePop(); }, true);
+  editor.addEventListener('keydown', closePop);
+  const lineText = node => { const b = node.parentElement && (node.parentElement.closest('li,.check-label,div,p') || node.parentElement); let t = ''; try { const c = b.cloneNode(true); c.querySelectorAll('ul,ol').forEach(x => x.remove()); t = c.textContent; } catch (e) { t = b.textContent; } return (t || '').replace(/\s+/g, ' ').trim().slice(0, 120); };
+  const fmt = h => { const [y, m, d] = h.iso.split('-'); return (+d) + '. ' + (+m) + '. ' + y + (h.time ? ' o ' + h.time : ''); };
+  editor.addEventListener('click', e => {
+    if (!hits.length || e.target.closest('a')) return;
+    let cr = null; try { if (document.caretRangeFromPoint) cr = document.caretRangeFromPoint(e.clientX, e.clientY); else if (document.caretPositionFromPoint) { const cp = document.caretPositionFromPoint(e.clientX, e.clientY); cr = document.createRange(); cr.setStart(cp.offsetNode, cp.offset); } } catch (x) {}
+    if (!cr) return; const h = hits.find(h => { try { return h.r.isPointInRange(cr.startContainer, cr.startOffset) && h.r.toString().length; } catch (x) { return false; } });
+    if (!h) return;
+    closePop(); pop = document.createElement('div'); pop.id = 'n28-datepop';
+    const what = lineText(h.node) || inputTitle.value.trim() || 'Pripomienka';
+    pop.innerHTML = '<div class="dp-h"></div><button type="button" data-a="rem">⏰ Pripomienka v N28</button><button type="button" data-a="ncal">🗓 Udalosť v kalendári N28</button><button type="button" data-a="gcal">📅 Pridať do Google Kalendára</button>';
+    // starý čip „Pridať do kalendára“ by sa zobrazil zároveň — schovaj ho, jeho akcia je tu ako „Udalosť v kalendári N28“
+    let _dc = null; setTimeout(() => { try { _dc = dchipData; hideDchip(); } catch (x) {} }, 60);
+    pop.querySelector('.dp-h').textContent = fmt(h);
+    document.body.appendChild(pop);
+    const rr = h.r.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+    pop.style.left = Math.max(8, Math.min(window.innerWidth - pw - 8, rr.left)) + 'px';
+    pop.style.top = (rr.bottom + ph + 12 < window.innerHeight ? rr.bottom + 6 : Math.max(8, rr.top - ph - 6)) + 'px';
+    pop.onclick = ev => { const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.a === 'ncal') { try { if (!_dc) { const [Y, Mo, D] = h.iso.split('-').map(Number); const tm = h.time ? h.time.split(':').map(Number) : null; _dc = { dt: new Date(Y, Mo - 1, D), hh: tm ? tm[0] : null, mm: tm ? tm[1] : 0, title: what }; } dchipData = _dc; dchip.dispatchEvent(new MouseEvent('click')); } catch (x) {} closePop(); return; }
+      if (b.dataset.a === 'rem') {
+        inputDue.value = h.iso; _dueTime = h.time || ''; _dueDone = false; inputDue.dispatchEvent(new Event('change')); try { updateDueBtn(); } catch (x) {}
+        if (h.time) { try { requestNotifPermission(); } catch (x) {} }
+        try { window.n28MarkDirty && window.n28MarkDirty(); } catch (x) {} scheduleAutosave();
+        showToast('⏰ Pripomienka: ' + fmt(h), 'success', 2500);
+      } else {
+        const d0 = h.iso.replace(/-/g, ''); let dates;
+        if (h.time) { const [H, M] = h.time.split(':').map(Number); const e2 = new Date(2000, 0, 1, H + 1, M); const d1 = H === 23 ? d0 : d0; dates = d0 + 'T' + pad(H) + pad(M) + '00/' + d1 + 'T' + pad(e2.getHours()) + pad(e2.getMinutes()) + '00'; }
+        else { const nx = new Date(h.iso + 'T12:00:00'); nx.setDate(nx.getDate() + 1); dates = d0 + '/' + nx.getFullYear() + pad(nx.getMonth() + 1) + pad(nx.getDate()); }
+        const u = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(what) + '&dates=' + dates + '&ctz=Europe%2FBratislava&details=' + encodeURIComponent('N28 · ' + (inputTitle.value.trim() || ''));
+        window.open(u, '_blank', 'noopener');
+      }
+      closePop(); };
+  });
+  window.n28DateScan = scan;
+})();
+
+// ── ÚLOHY ZO ZÁPISU (AI): vytiahne úlohy (kto · čo · dokedy) a pridá ich na koniec ako checklist ──
+document.getElementById('modal-tasks-ai').onclick = async () => {
+  try { document.getElementById('modal-more-menu').style.display = 'none'; } catch (e) {}
+  const text = editor.innerText.trim(); if (!text) return showToast('Poznámka je prázdna.', 'warn');
+  showToast('Hľadám úlohy…', 'info', 2500);
+  try {
+    const sys = 'Si asistent na zápisy zo stretnutí. Zo zápisu vytiahni konkrétne úlohy (akčné body). Vráť IBA JSON pole objektov {"t":"úloha stručne, slovensky, začni slovesom","who":"kto (ak je uvedené, inak prázdne)","due":"termín ako D.M.RRRR alebo D.M. (ak je uvedený, inak prázdne)"}. Vynechaj body, ktoré sú už splnené (DONE, done, hotovo, ✓). Max 15 úloh. Ak žiadne nie sú, vráť [].';
+    const out = await n28Claude(sys, 'Názov: ' + (inputTitle.value || '') + '\n\n' + text.slice(0, 12000), { max: 1200 });
+    let list = []; try { list = parseJsonLoose(out); } catch (e) {}
+    if (!Array.isArray(list) || !list.length) return showToast('Nenašiel som žiadne otvorené úlohy.', 'info', 2500);
+    const h = document.createElement('div'); h.innerHTML = '<b>Úlohy</b>';
+    const frag = document.createDocumentFragment(); frag.appendChild(document.createElement('div')).innerHTML = '<br>'; frag.appendChild(h);
+    list.slice(0, 15).forEach(x => { const t = String(x.t || '').trim(); if (!t) return; const extra = [x.who && String(x.who).trim() ? '— ' + String(x.who).trim() : '', x.due && String(x.due).trim() ? '(' + String(x.due).trim() + ')' : ''].filter(Boolean).join(' '); frag.appendChild(makeCheckRow(t + (extra ? ' ' + extra : ''))); });
+    editor.appendChild(frag);
+    editor.dispatchEvent(new Event('input', { bubbles: true }));
+    try { const last = editor.lastElementChild; last && last.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    showToast('✓ Pridaných úloh: ' + list.length, 'success', 2500);
+  } catch (e) { if (!/API kľúč/.test(e.message)) showToast('AI zlyhalo: ' + e.message, 'error', 3500); }
+};
+
 // splnená odrážka: ťuk na odrážku (bodku/číslo) alebo tlačidlo ✓ v lište → preškrtnuté + zelená fajka (v233)
 function n28ToggleDone(lis) {
   lis = lis.filter(Boolean); if (!lis.length) return false;
@@ -7712,7 +7886,7 @@ window.openNoteById = (id) => openNoteById(id);
 window.openQuickNote = () => openQuickNote();
 
 async function _saveSharedUrl(url) {
-  try {
+  try { let _u; try { _u = new URL(String(url).trim()); } catch (e) { _u = null; } if (!_u || !/^https?:$/.test(_u.protocol)) { showToast('Neplatný odkaz', 'warn'); return; } url = escHtml(_u.href);
     const ts = new Date().toLocaleString('sk-SK',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
     const linkHtml = `<div style="margin:.25rem 0;"><a href="${url}" style="color:var(--accent-default);text-decoration:underline;word-break:break-all;">${url}</a><span style="font-size:.72rem;color:var(--text2);margin-left:.5rem;">${ts}</span></div>`;
     const linksNote = notes.find(n=>(n.title==='Linky'||n.title==='🔗 Linky')&&!n._trash);
