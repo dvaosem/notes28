@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v232">
+<meta name="n28-build" content="n28-v233">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -406,6 +406,7 @@ body.logged-out #fab{display:none!important;}
 #editor li{margin:.1rem 0;white-space:normal;}
 /* odrážka/číslo má vždy farbu textu témy — aj keby li/ul mali z vloženého obsahu vlastnú (nečitateľnú) inline farbu */
 #editor li::marker{color:var(--text)!important;}
+li.n28-done{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--text2) 70%,transparent);color:var(--text2)!important;}#editor li.n28-done::marker,li.n28-done::marker{content:'✓  ';color:#2fb36d!important;font-weight:700;}#editor ul>li,#editor ol>li{cursor:text;}
 #editor a{color:var(--accent-default);}
 #editor h2{font-size:1.2rem;font-weight:700;margin:.4rem 0 .2rem;font-family:var(--font-head);}
 #editor h3{font-size:1rem;font-weight:700;margin:.3rem 0 .15rem;font-family:var(--font-head);}
@@ -1563,6 +1564,7 @@ html[data-theme^="sk-"][data-theme$="-l"] body .note-card.card-tint{background-i
         <button data-cmd="insertOrderedList" class="tb" title="Číslovaný">1.</button>
         <button data-cmd="outdent" class="tb" title="Zmenšiť odsadenie (Shift+Tab)" aria-label="Zmenšiť odsadenie"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M11 10h10M11 14h10M3 19h18M7 9l-3 3 3 3"/></svg></button>
         <button data-cmd="indent" class="tb" title="Odsadiť (Tab)" aria-label="Odsadiť"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M11 10h10M11 14h10M3 19h18M4 9l3 3-3 3"/></svg></button>
+        <button id="btn-done" class="tb" type="button" title="Splnené (odškrtnúť odrážku)" aria-label="Splnené"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></button>
         <button id="btn-checklist" class="tb" title="Checkbox" aria-label="Checkbox"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><polyline points="7.5 12 10.5 15 16.5 9"/></svg></button>
         <button id="btn-table" class="tb" type="button" title="Tabuľka" aria-label="Tabuľka"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10M15 9.5v10"/></svg></button>
       </div>
@@ -3596,7 +3598,34 @@ function n28LkAction(a, e) {
   showToast('Odkaz vymazaný', 'info', 1800);
   return true;
 }
+// splnená odrážka: ťuk na odrážku (bodku/číslo) alebo tlačidlo ✓ v lište → preškrtnuté + zelená fajka (v233)
+function n28ToggleDone(lis) {
+  lis = lis.filter(Boolean); if (!lis.length) return false;
+  const on = !lis[0].classList.contains('n28-done');
+  lis.forEach(li => li.classList.toggle('n28-done', on));
+  editor.dispatchEvent(new Event('input', { bubbles: true }));
+  try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
+  return true;
+}
+function n28MarkerLi(e) {
+  const t = e.target; if (!t || !/^(UL|OL|LI)$/.test(t.tagName) || !editor.contains(t)) return null;
+  const list = t.tagName === 'LI' ? t.parentElement : t;
+  for (const li of list.children) {
+    if (li.tagName !== 'LI') continue;
+    const r = li.getBoundingClientRect(), lh = parseFloat(getComputedStyle(li).lineHeight) || 24;
+    if (e.clientY >= r.top - 2 && e.clientY <= r.top + lh + 2 && e.clientX < r.left + 2 && e.clientX > r.left - 40) return li;
+  }
+  return null;
+}
+try { const bd = document.getElementById('btn-done'); bd.addEventListener('mousedown', e => e.preventDefault()); bd.addEventListener('click', e => {
+  e.preventDefault(); const sel = window.getSelection(); const lis = new Set();
+  if (sel && sel.rangeCount) { const rg = sel.getRangeAt(0); const st = rg.startContainer, sn = st.nodeType === 3 ? st.parentElement : st; const li0 = sn && sn.closest && sn.closest('li'); if (li0 && editor.contains(li0)) lis.add(li0);
+    if (!rg.collapsed) editor.querySelectorAll('li').forEach(li => { if (rg.intersectsNode(li) && !li.querySelector('li')) lis.add(li); }); }
+  if (!n28ToggleDone([...lis])) showToast('Daj kurzor do odrážky', 'info', 1800);
+}); } catch (e) {}
 editor.addEventListener('click', e => {
+  const mli = n28MarkerLi(e);
+  if (mli) { e.preventDefault(); n28ToggleDone([mli]); return; }
   const a = e.target.closest('a');
   if (a && n28LkAction(a, e)) { e.preventDefault(); e.stopPropagation(); return; }
   if (a) {
