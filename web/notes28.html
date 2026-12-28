@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v233">
+<meta name="n28-build" content="n28-v234">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -3598,6 +3598,31 @@ function n28LkAction(a, e) {
   showToast('Odkaz vymazaný', 'info', 1800);
   return true;
 }
+// aktuálny bod (prezentácia): hlavná odrážka zvýraznená akcentom + šípka, aktuálny podbod podfarbený (v234)
+// kreslené cez dynamické CSS (nth-child cesta) — do obsahu poznámky sa nič nezapisuje
+(function () {
+  const st = document.createElement('style'); st.id = 'n28-focus-st'; document.head.appendChild(st);
+  const path = el => { const p = []; while (el && el !== editor) { const par = el.parentElement; if (!par) return null; p.unshift(':nth-child(' + ([...par.children].indexOf(el) + 1) + ')'); el = par; } return el === editor ? '#editor>' + p.join('>') : null; };
+  let last = '';
+  const upd = () => {
+    const sel = window.getSelection(); if (!sel || !sel.rangeCount) return;
+    let n = sel.getRangeAt(0).startContainer; n = n && n.nodeType === 3 ? n.parentElement : n;
+    if (!n || !editor.contains(n) || n === editor) { if (n && (n.closest && n.closest('input,textarea,[contenteditable]')) && !editor.contains(n)) { if (last) { st.textContent = ''; last = ''; } } return; }
+    const top = (() => { let e = n; while (e.parentElement && e.parentElement !== editor) e = e.parentElement; return e; })();
+    let main = top;
+    if (/^(UL|OL)$/.test(top.tagName)) { let li = n.closest('li'); while (li && li.parentElement && li.parentElement.parentElement && li.parentElement.parentElement.closest('li') && editor.contains(li.parentElement.parentElement.closest('li'))) li = li.parentElement.parentElement.closest('li'); main = li || top; }
+    const cur = n.closest('li'); const pm = path(main), pc = cur && cur !== main ? path(cur) : null;
+    const key = pm + '|' + pc; if (key === last || !pm) return; last = key;
+    const isLi = main.tagName === 'LI';
+    st.textContent = pm + '{background:color-mix(in srgb,var(--accent-default) 13%,transparent);box-shadow:inset 3px 0 0 var(--accent-default);border-radius:8px;transition:background .2s;}'
+      + (isLi ? pm + '::marker{' + (main.parentElement.tagName === 'UL' ? 'content:"▶  ";' : '') + 'color:var(--accent-default)!important;font-size:.8em;}' + pm + '{margin-left:-.5rem;padding-left:.5rem;}' : pm + '{margin-left:-.5rem;padding-left:.5rem;}')
+      + (pc ? pc + '{background:color-mix(in srgb,var(--accent-default) 22%,transparent);border-radius:6px;}' + pc + '::marker{color:var(--accent-default)!important;}' : '');
+  };
+  document.addEventListener('selectionchange', () => { if (modal.classList.contains('open')) upd(); });
+  editor.addEventListener('input', () => { last = ''; upd(); });
+  new MutationObserver(() => { if (!modal.classList.contains('open')) { st.textContent = ''; last = ''; } }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+  window.n28FocusClear = () => { st.textContent = ''; last = ''; };
+})();
 // splnená odrážka: ťuk na odrážku (bodku/číslo) alebo tlačidlo ✓ v lište → preškrtnuté + zelená fajka (v233)
 function n28ToggleDone(lis) {
   lis = lis.filter(Boolean); if (!lis.length) return false;
@@ -10750,7 +10775,10 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && n2
   const set=on=>{ document.documentElement.classList.toggle('n28-ed-wide',on); b.innerHTML=on?ICO_MIN:ICO_MAX; b.title=on?'Zmenšiť editor':'Zväčšiť editor'; b.setAttribute('aria-label',b.title); };
   let on=false; try{ on=localStorage.getItem('n28-ed-wide')==='1'; }catch(e){}
   set(on);
-  b.addEventListener('click',e=>{ e.stopPropagation(); on=!on; set(on); try{ localStorage.setItem('n28-ed-wide',on?'1':'0'); }catch(err){} });
+  b.addEventListener('click',e=>{ e.stopPropagation(); on=!on; set(on); try{ localStorage.setItem('n28-ed-wide',on?'1':'0'); }catch(err){} });  // X na celej obrazovke (PC) → poznámka sa len zmenší späť do bočného panela (v234)
+  const box=document.querySelector('#modal .modal-box')||document.getElementById('modal');
+  box.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('#modal-close'); if(!x||!on||!window.matchMedia('(min-width:1000px)').matches||document.documentElement.classList.contains('n28-solo')) return;
+    e.preventDefault(); e.stopPropagation(); on=false; set(false); try{ localStorage.setItem('n28-ed-wide','0'); }catch(err){} },true);
 })();
 </script>
 <script>
