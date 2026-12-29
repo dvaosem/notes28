@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v240">
+<meta name="n28-build" content="n28-v241">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -1296,7 +1296,7 @@ html[data-theme^="sk-"][data-theme$="-l"] body .note-card.card-tint{background-i
 html body #modal #modal-save.n28-sv-close,html[data-theme] body #modal #modal-save.n28-sv-close{background:color-mix(in srgb,var(--text) 12%,transparent)!important;color:var(--text)!important;box-shadow:none!important;border-color:transparent!important;}
 #modal-save{transition:background .2s,color .2s;white-space:nowrap;}
 </style>
-<style id="n28-v240">
+<style id="n28-v241">
 /* prezentácia (v237) */
 #n28-pres{position:fixed;inset:0;z-index:5000;background:var(--bg);color:var(--text);display:flex;flex-direction:column;}
 #n28-pres .pr-top{display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem calc(.7rem) 1.2rem;padding-top:calc(.7rem + env(safe-area-inset-top,0px));border-bottom:1px solid color-mix(in srgb,var(--text) 9%,transparent);}
@@ -3713,14 +3713,18 @@ function n28LkAction(a, e) {
   let last = '';
   const upd = () => {
     const sel = window.getSelection(); if (!sel || !sel.rangeCount) return;
-    let n = sel.getRangeAt(0).startContainer; n = n && n.nodeType === 3 ? n.parentElement : n;
+    const r0 = sel.getRangeAt(0); let n = r0.startContainer;
+    // kurzor na úrovni zoznamu/odrážky (napr. po Enter+Tab v prázdnom riadku) → zober prvok na pozícii kurzora (v241)
+    if (n && n.nodeType === 1 && n.childNodes.length) { const c = n.childNodes[r0.startOffset] || n.childNodes[r0.startOffset - 1]; if (c) n = c; }
+    n = n && n.nodeType === 3 ? n.parentElement : n;
+    if (n && /^(UL|OL)$/.test(n.tagName)) { const f = n.querySelector('li'); if (f) n = f; }
     if (!n || !editor.contains(n) || n === editor) { if (n && (n.closest && n.closest('input,textarea,[contenteditable]')) && !editor.contains(n)) { if (last) { st.textContent = ''; last = ''; } } return; }
     const top = (() => { let e = n; while (e.parentElement && e.parentElement !== editor) e = e.parentElement; return e; })();
     let main = top;
     // hlavný bod: ide hore cez vnorené zoznamy — aj keď je podzoznam súrodenec (<li>Bod</li><ul>…</ul>)
     const upLi = li => { for (;;) { const L = li.parentElement; if (!L || L === editor) return li; const P = L.parentElement; if (!P || !editor.contains(P) || P === editor) return li;
       if (P.tagName === 'LI') { li = P; continue; } const pv = L.previousElementSibling; if (/^(UL|OL)$/.test(P.tagName) && pv && pv.tagName === 'LI') { li = pv; continue; } return li; } };
-    if (/^(UL|OL)$/.test(top.tagName)) { const li = n.closest('li'); main = li ? upLi(li) : top; }
+    if (/^(UL|OL)$/.test(top.tagName)) { const li = n.closest('li'); if (!li) { if (last) { st.textContent = ''; last = ''; } return; } main = upLi(li); }
     const cur = n.closest('li'); const pm = path(main), pc = cur && cur !== main ? path(cur) : null;
     // podzoznam ako súrodenec za hlavným bodom
     const sib = main.tagName === 'LI' && main.nextElementSibling && /^(UL|OL)$/.test(main.nextElementSibling.tagName) ? main.nextElementSibling : null; const ps = sib ? path(sib) : null;
