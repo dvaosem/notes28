@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v249">
+<meta name="n28-build" content="n28-v250">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -1296,7 +1296,7 @@ html[data-theme^="sk-"][data-theme$="-l"] body .note-card.card-tint{background-i
 html body #modal #modal-save.n28-sv-close,html[data-theme] body #modal #modal-save.n28-sv-close{background:color-mix(in srgb,var(--text) 12%,transparent)!important;color:var(--text)!important;box-shadow:none!important;border-color:transparent!important;}
 #modal-save{transition:background .2s,color .2s;white-space:nowrap;}
 </style>
-<style id="n28-v249">
+<style id="n28-v250">
 /* prezentácia (v237) */
 #n28-pres{position:fixed;inset:0;z-index:5000;background:var(--bg);color:var(--text);display:flex;flex-direction:column;}
 #n28-pres .pr-top{display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem calc(.7rem) 1.2rem;padding-top:calc(.7rem + env(safe-area-inset-top,0px));border-bottom:1px solid color-mix(in srgb,var(--text) 9%,transparent);}
@@ -11560,5 +11560,41 @@ html[data-layout="flow"] #notes-grid .note-card .card-body{padding-bottom:.9rem!
   html:not(.n28-solo) #modal.open .modal-box{border-radius:22px!important;overflow:hidden;width:100%!important;max-width:100%!important;height:calc(var(--vvh,100dvh) - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;max-height:calc(var(--vvh,100dvh) - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 7%,transparent),0 18px 40px -20px rgba(0,0,0,.6)!important;}
 }
 </style>
+<style id="n28-tbtray-v250">
+#tb-fmt,#tb-tray{display:none;}
+@media(max-width:999px){
+  #modal .kb-scroll{overflow:visible!important;flex:1 1 auto!important;justify-content:space-between;gap:0!important;}
+  #modal .kb-scroll .tb-sep{display:none;}
+  #modal .modal-toolbar .tb{min-width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;}
+  #tb-fmt{display:inline-flex;}
+  #tb-fmt.on{background:color-mix(in srgb,var(--accent-default) 16%,transparent);color:var(--accent-default);}
+  #tb-tray{display:flex;justify-content:space-around;align-items:center;gap:.2rem;padding:.35rem .5rem;margin:0 .5rem .3rem;border-radius:16px;background:color-mix(in srgb,var(--text) 6%,transparent);overflow:hidden;max-height:0;opacity:0;padding-top:0;padding-bottom:0;transition:max-height .22s ease,opacity .18s ease,padding .22s ease;}
+  #tb-tray.open{max-height:60px;opacity:1;padding-top:.35rem;padding-bottom:.35rem;}
+}
+</style>
+<script>
+// mobil: spodná lišta bez posúvania — hlavné nástroje v riadku, ostatné v zásuvke „Aa" (v250)
+(function(){
+  var tb=document.querySelector('#modal .modal-toolbar'), sc=tb&&tb.querySelector('.kb-scroll'); if(!sc) return;
+  var IDS=['[data-cmd="insertOrderedList"]','[data-cmd="outdent"]','[data-cmd="indent"]','#btn-done','#btn-hl','#btn-table'];
+  var tray=document.createElement('div'); tray.id='tb-tray'; tb.parentNode.insertBefore(tray,tb);
+  var fmt=document.createElement('button'); fmt.id='tb-fmt'; fmt.type='button'; fmt.className='tb'; fmt.title='Ďalšie formátovanie'; fmt.setAttribute('aria-label','Ďalšie formátovanie');
+  fmt.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19l5-13 5 13M4.8 14.5h6.4"/><path d="M16 12.2a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2zM18.6 11v8"/></svg>';
+  fmt.addEventListener('mousedown',function(e){e.preventDefault();});
+  fmt.addEventListener('click',function(e){ e.preventDefault(); var o=!tray.classList.contains('open'); tray.classList.toggle('open',o); fmt.classList.toggle('on',o); });
+  var home=[], mq=window.matchMedia('(max-width:999px)');
+  function apply(){
+    if(mq.matches){
+      IDS.forEach(function(q){ var b=sc.querySelector(q); if(b){ home.push([b,b.nextSibling]); tray.appendChild(b); } });
+      var cl=sc.querySelector('#btn-checklist'); sc.insertBefore(fmt, null); if(cl) sc.insertBefore(cl, fmt);
+    } else {
+      home.reverse().forEach(function(h){ var b=h[0], nx=h[1]; if(nx&&nx.parentNode===sc) sc.insertBefore(b,nx); else sc.appendChild(b); }); home=[];
+      if(fmt.parentNode) fmt.parentNode.removeChild(fmt); tray.classList.remove('open'); fmt.classList.remove('on');
+    }
+  }
+  apply(); (mq.addEventListener?mq.addEventListener('change',function(){ if(!mq.matches||!home.length){ if(!mq.matches) apply(); else apply(); } }):0);
+  new MutationObserver(function(){ var m=document.getElementById('modal'); if(m&&!m.classList.contains('open')){ tray.classList.remove('open'); fmt.classList.remove('on'); } }).observe(document.getElementById('modal'),{attributes:true,attributeFilter:['class']});
+})();
+</script>
 </body>
 </html>
