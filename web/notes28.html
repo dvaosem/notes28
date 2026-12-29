@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v245">
+<meta name="n28-build" content="n28-v246">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -1296,7 +1296,7 @@ html[data-theme^="sk-"][data-theme$="-l"] body .note-card.card-tint{background-i
 html body #modal #modal-save.n28-sv-close,html[data-theme] body #modal #modal-save.n28-sv-close{background:color-mix(in srgb,var(--text) 12%,transparent)!important;color:var(--text)!important;box-shadow:none!important;border-color:transparent!important;}
 #modal-save{transition:background .2s,color .2s;white-space:nowrap;}
 </style>
-<style id="n28-v245">
+<style id="n28-v246">
 /* prezentácia (v237) */
 #n28-pres{position:fixed;inset:0;z-index:5000;background:var(--bg);color:var(--text);display:flex;flex-direction:column;}
 #n28-pres .pr-top{display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem calc(.7rem) 1.2rem;padding-top:calc(.7rem + env(safe-area-inset-top,0px));border-bottom:1px solid color-mix(in srgb,var(--text) 9%,transparent);}
@@ -2236,7 +2236,7 @@ let listView = localStorage.getItem('n28-view') === 'list';
 function applyView() {
   notesGrid.classList.toggle('list-view', listView);
   const b = document.getElementById('view-toggle');
-  if (b) { b.textContent = listView ? '▤' : '▦'; b.title = listView ? 'Zobraziť mriežku' : 'Zobraziť zoznam'; }
+  if (b) { b.innerHTML = listView ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>'; b.title = listView ? 'Zobraziť mriežku' : 'Zobraziť zoznam'; }
   localStorage.setItem('n28-view', listView ? 'list' : 'grid');
 }
 const _viewBtn = document.getElementById('view-toggle');
@@ -9365,7 +9365,7 @@ function addResurface() {
     const evs=(window.n28CalItems?window.n28CalItems(key):[]).slice(0,4);
     const tasks=notes.filter(n=>!n._trash&&n.dueDate&&!n.dueDone&&String(n.dueDate)<=key).sort((a,b)=>(n28DueTs(a)||0)-(n28DueTs(b)||0)).slice(0,5);
     const pins=notes.filter(n=>n.pinned&&!n._trash);
-    const fd=document.getElementById('flow-date'); if(fd){ const mn=window.n28Menina?window.n28Menina(d):''; fd.innerHTML='<span class="fd-cal" role="button" title="Otvoriť kalendár">'+escHtml(d.toLocaleDateString('sk-SK',{weekday:'short',day:'numeric',month:'numeric'})+(mn?' · '+mn:''))+'</span>'+(window.n28Wx?(()=>{ const w=window.n28Wx.today(); return w?' <span class="fd-wx" role="button" title="Otvoriť počasie">'+w+'</span>':''; })():''); }
+    const fd=document.getElementById('flow-date'); if(fd){ const mn=window.n28Menina?window.n28Menina(d):''; fd.innerHTML='<span class="fd-cal" role="button" title="Otvoriť kalendár"><b>'+escHtml((t=>t.charAt(0).toUpperCase()+t.slice(1))(d.toLocaleDateString('sk-SK',{weekday:'short',day:'numeric',month:'numeric'})))+'</b>'+(mn?'<span class="fd-nd">'+escHtml(mn)+'</span>':'')+'</span>'+(window.n28Wx?(()=>{ const w=window.n28Wx.today(); return w?' <span class="fd-wx" role="button" title="Otvoriť počasie">'+w+'</span>':''; })():''); }
     let h='';
     if(evs.length||tasks.length) h+='<div class="ft-today">';
     h+=evs.map(e=>'<button type="button" class="ft-ev" data-cal="1"><span class="ft-t">'+escHtml(e.time?(e.end?e.time+'–'+e.end:e.time):'celý deň')+'</span><span class="ft-n">'+escHtml(e.title)+'</span><i style="background:'+escHtml(e.c)+'"></i></button>').join('');
@@ -11489,5 +11489,31 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && n2
   g.addEventListener('dblclick', function(){ apply(0); });
 })();
 </script>
+<style id="n28-polish-v246">
+/* ═══ v246: uhladenie domovskej obrazovky (Flow) ═══ */
+html[data-layout="flow"] body{background-image:radial-gradient(90% 40% at 0% 0%,color-mix(in srgb,var(--accent-default) 7%,transparent),transparent 70%);background-attachment:fixed;}
+/* hlavička: dátum ako text, nie krik */
+html[data-layout="flow"] #flow-date{display:inline-flex!important;align-items:center;gap:.55rem;text-transform:none!important;letter-spacing:0!important;font-size:.88rem!important;font-weight:600!important;color:var(--text)!important;margin-left:.35rem!important;}
+#flow-date .fd-cal{display:inline-flex;align-items:baseline;gap:.4rem;}
+#flow-date .fd-nd{font-weight:400;color:var(--text2);}
+#flow-date .fd-wx{display:inline-flex;align-items:center;padding:.18rem .55rem;border-radius:999px;background:color-mix(in srgb,var(--text) 7%,transparent);font-weight:500;font-size:.82rem;color:var(--text);}
+#flow-date .fd-wx .n28-wx{margin:0!important;gap:.3em;}
+/* karty: jednotný rytmus, jemná hĺbka */
+html[data-layout="flow"] #notes-grid .note-card{border-radius:22px!important;box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 5%,transparent),0 0 0 1px color-mix(in srgb,var(--text) 6%,transparent),0 6px 18px -12px rgba(0,0,0,.45)!important;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s!important;}
+html[data-layout="flow"] #notes-grid .note-card:not(.card-tint){background:linear-gradient(180deg,color-mix(in srgb,var(--text) 3%,transparent),transparent 55%),var(--surface)!important;}
+html[data-layout="flow"] #notes-grid .note-card:active{transform:scale(.975);}
+@media(hover:hover){html[data-layout="flow"] #notes-grid .note-card:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 6%,transparent),0 0 0 1px color-mix(in srgb,var(--text) 10%,transparent),0 14px 28px -16px rgba(0,0,0,.55)!important;}}
+html[data-layout="flow"] #notes-grid .card-title{font-size:1.04rem!important;font-weight:650!important;letter-spacing:-.012em;line-height:1.28!important;margin-bottom:.3rem;text-wrap:balance;}
+html[data-layout="flow"] #notes-grid .card-content{font-size:.9rem!important;line-height:1.5!important;color:color-mix(in srgb,var(--text) 74%,transparent)!important;overflow-wrap:anywhere;}
+html[data-layout="flow"] #notes-grid .card-content a{color:var(--accent-default)!important;text-decoration:none!important;border:0!important;background:none!important;}
+html[data-layout="flow"] #notes-grid .card-content a[href^="tel:"]{white-space:nowrap;}
+html[data-layout="flow"] #notes-grid .card-content li.n28-done,html[data-layout="flow"] #notes-grid .card-content s,html[data-layout="flow"] #notes-grid .card-content del,html[data-layout="flow"] #notes-grid .card-content strike{opacity:.42;text-decoration-thickness:1px!important;}
+/* rýchla poznámka: jemne odlíšená akcentom */
+html[data-layout="flow"] #notes-grid .note-card.card-quick:not(.card-tint){background:linear-gradient(160deg,color-mix(in srgb,var(--accent-default) 11%,transparent),transparent 65%),var(--surface)!important;}
+html[data-layout="flow"] #notes-grid .card-quick-tag{color:var(--accent-default)!important;font-size:.72rem!important;font-weight:600!important;letter-spacing:.02em;opacity:.9;}
+/* štítok záložky: malý a celý viditeľný namiesto orezaného vodoznaku */
+html[data-layout="flow"] #notes-grid .card-tab-badge{position:static!important;font-size:.6rem!important;font-weight:600!important;letter-spacing:.08em!important;text-transform:uppercase;opacity:.5!important;color:var(--text2)!important;margin-top:.45rem;}
+html[data-layout="flow"] #notes-grid .note-card .card-body{padding-bottom:.9rem!important;}
+</style>
 </body>
 </html>
