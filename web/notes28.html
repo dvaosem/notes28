@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v239">
+<meta name="n28-build" content="n28-v240">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -1296,7 +1296,7 @@ html[data-theme^="sk-"][data-theme$="-l"] body .note-card.card-tint{background-i
 html body #modal #modal-save.n28-sv-close,html[data-theme] body #modal #modal-save.n28-sv-close{background:color-mix(in srgb,var(--text) 12%,transparent)!important;color:var(--text)!important;box-shadow:none!important;border-color:transparent!important;}
 #modal-save{transition:background .2s,color .2s;white-space:nowrap;}
 </style>
-<style id="n28-v239">
+<style id="n28-v240">
 /* prezentácia (v237) */
 #n28-pres{position:fixed;inset:0;z-index:5000;background:var(--bg);color:var(--text);display:flex;flex-direction:column;}
 #n28-pres .pr-top{display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem calc(.7rem) 1.2rem;padding-top:calc(.7rem + env(safe-area-inset-top,0px));border-bottom:1px solid color-mix(in srgb,var(--text) 9%,transparent);}
@@ -1372,6 +1372,12 @@ html body #modal #modal-save.n28-sv-close,html[data-theme] body #modal #modal-sa
   #modal-more-menu .mm-del .more-menu-item{padding:.7rem .3rem!important;}
   #modal-more-menu .mm-quick .more-menu-item{background:color-mix(in srgb,var(--text) 6%,transparent);font-weight:500;}
 }
+</style>
+<style id="n28-wx-v240">
+.n28-wx{display:inline-flex;align-items:center;gap:.2em;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.n28-wx i{font-style:normal;opacity:.6;}
+.n28-wxi{width:1.15em;height:1.15em;flex-shrink:0;opacity:.85;}
+#flow-date .n28-wx{margin-left:.35em;}
 </style>
 <style id="n28-theme-cartoon">
 /* ═══ Téma Cartoon: hrubé obrysy, plné posunuté tiene, pastelové farby (v186) ═══ */
@@ -8768,7 +8774,37 @@ function addResurface() {
   // migrácia z jedného kalendára (v158)
   try{ const old=localStorage.getItem('n28-gcal-ics'); if(old&&!localStorage.getItem(GCAL_LIST)){ lsS(GCAL_LIST,[{id:'c'+Date.now(),name:'Môj kalendár',color:CAL_COLORS[0],url:old,on:true}]); } localStorage.removeItem('n28-gcal-ics'); localStorage.removeItem('n28-gcal-cache'); }catch(e){}
   const cals=()=>lsJ(GCAL_LIST,[]);
-  const extras=()=>Object.assign({hol:true,nd:true,moon:true,intl:true,hide:''},lsJ(CAL_EXTRAS,{}));
+  const extras=()=>Object.assign({hol:true,nd:true,moon:true,intl:true,wx:true,hide:''},lsJ(CAL_EXTRAS,{}));
+  // ── POČASIE (v240): Open-Meteo ako weather28, jednoduché — ikona + max/min pri dni, dnes aj aktuálna teplota ──
+  const WX_KEY='n28-wx', WX_LOC='n28-wx-loc', WX_DEF={lat:48.1486,lon:17.1077};
+  const WXS=(d)=>'<svg class="n28-wxi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+  const WX_SUN='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  const WX_CLOUD='<path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 11 3.5 3.5 0 0 0 7 18z"/>';
+  const wxIcon=c=>{ c=+c;
+    if(c===0) return WXS(WX_SUN);
+    if(c<=2) return WXS('<path d="M8 3v1.5M3.5 8H2M4.3 4.3l1 1M12.5 5.5l-1 1"/><path d="M5.6 10.4A3 3 0 1 1 11 8.3"/><path d="M9 20h8a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 8 14.1 3 3 0 0 0 9 20z"/>');
+    if(c===3) return WXS(WX_CLOUD);
+    if(c===45||c===48) return WXS('<path d="M4 9h16M3 13h18M5 17h14"/>');
+    if((c>=71&&c<=77)||c===85||c===86) return WXS('<path d="M7 14h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 7 3.5 3.5 0 0 0 7 14z"/><path d="M8 18h.01M12 20h.01M16 18h.01M10 22h.01M14 22h.01"/>');
+    if(c>=95) return WXS('<path d="M7 14h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 7 3.5 3.5 0 0 0 7 14z"/><path d="M12 15l-2 4h3l-2 4"/>');
+    return WXS('<path d="M7 14h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 7 3.5 3.5 0 0 0 7 14z"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/>'); };
+  const wxLoc=()=>lsJ(WX_LOC,null)||WX_DEF;
+  let wxBusy=false;
+  function wxLoad(force){
+    if(!extras().wx||wxBusy) return; const c=lsJ(WX_KEY,null), L=wxLoc();
+    if(!force&&c&&Date.now()-c.t<45*60e3&&Math.abs(c.lat-L.lat)<.01&&Math.abs(c.lon-L.lon)<.01) return;
+    wxBusy=true;
+    fetch('https://api.open-meteo.com/v1/forecast?latitude='+L.lat+'&longitude='+L.lon+'&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=14&timezone=auto',{cache:'no-store'})
+      .then(r=>r.json()).then(j=>{ const D={}; (j.daily&&j.daily.time||[]).forEach((k,i)=>{ D[k]={c:j.daily.weather_code[i],mx:Math.round(j.daily.temperature_2m_max[i]),mn:Math.round(j.daily.temperature_2m_min[i])}; });
+        lsS(WX_KEY,{t:Date.now(),lat:L.lat,lon:L.lon,d:D,cur:j.current?{tp:Math.round(j.current.temperature_2m),c:j.current.weather_code}:null},true);
+        try{ if(m.classList.contains('open')) render(); }catch(e){} try{ window.n28FlowRefresh&&window.n28FlowRefresh(); }catch(e){} })
+      .catch(()=>{}).finally(()=>{ wxBusy=false; });
+  }
+  function wxAskLoc(){ try{ navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{ lsS(WX_LOC,{lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3)},true); wxLoad(true); },()=>{},{timeout:8000,maximumAge:36e5}); }catch(e){} }
+  try{ navigator.permissions&&navigator.permissions.query({name:'geolocation'}).then(st=>{ if(st.state==='granted'&&!lsJ(WX_LOC,null)) wxAskLoc(); }).catch(()=>{}); }catch(e){}
+  const wxDay=k=>{ if(!extras().wx) return ''; const c=lsJ(WX_KEY,null), x=c&&c.d&&c.d[k]; return x?'<span class="n28-wx">'+wxIcon(x.c)+x.mx+'°<i>/'+x.mn+'°</i></span>':''; };
+  window.n28Wx={ day:wxDay, today:()=>{ if(!extras().wx) return ''; wxLoad(false); const c=lsJ(WX_KEY,null); if(!c||!c.cur) return ''; return '<span class="n28-wx">'+wxIcon(c.cur.c)+c.cur.tp+'°</span>'; }, load:wxLoad, askLoc:wxAskLoc };
+
   // filter: medzinárodné/svetové dni (OSN a pod.) + vlastné slová na skrytie
   const INTL_RE=/\b(International|World|Universal|Global)\b.*\b(Day|Week|Year|Decade|Month)\b|\bDay (of|for|against)\b|^(Medzinárodn|Svetov|Európsk)\S* .*(deň|týždeň|rok)/i;
   function evVisible(e){
@@ -8979,7 +9015,7 @@ function addResurface() {
     let h='<div class="gcal-box"><div class="gcal-head"><b>Google kalendáre</b><span class="gcal-st">'+(gLoading?'načítavam…':gErr?escHtml(gErr):'')+'</span><button type="button" class="btn btn-ghost" id="gcal-reload" aria-label="Obnoviť">↻</button></div>';
     list.forEach(c=>{ h+='<div class="gcal-row"><button type="button" class="gcal-dot" data-color="'+c.id+'" style="background:'+escHtml(c.color)+'" aria-label="Zmeniť farbu"></button><span class="gcal-nm'+(c.on?'':' off')+'" data-ren="'+c.id+'">'+escHtml(c.name)+'</span><input type="checkbox" class="n28-sw" data-on="'+c.id+'"'+(c.on?' checked':'')+'><button type="button" class="gcal-del" data-del="'+c.id+'" aria-label="Odstrániť">✕</button></div>'; });
     h+='<button type="button" class="btn btn-ghost gcal-add" id="gcal-connect">+ Pridať kalendár (Google / Outlook)</button>';
-    h+=sw('hol','Štátne sviatky')+sw('nd','Meniny')+sw('moon','Fázy mesiaca')+sw('intl','Skryť medzinárodné a svetové dni');
+    h+=sw('hol','Štátne sviatky')+sw('nd','Meniny')+sw('moon','Fázy mesiaca')+sw('wx','Počasie (poloha z telefónu, inak Bratislava)')+sw('intl','Skryť medzinárodné a svetové dni');
     h+='<label class="ce-lab" style="margin:.35rem 0 .2rem">Skryť udalosti obsahujúce (oddeľ čiarkou)<input id="gcal-hide" class="ce-in" placeholder="napr. Week Numbers, test" value="'+escHtml(ex.hide||'')+'"></label>';
     if(hasDev()){
       const dc=devCals();
@@ -9103,7 +9139,7 @@ function addResurface() {
       any=any||list.length>0;
       const mn=ex.nd?menina(d):'';
       const lbl=(key===todayK?'Dnes · ':'')+d.toLocaleDateString('sk-SK',{weekday:'long',day:'numeric',month:'numeric'});
-      out+='<div class="cal-dh'+(key===todayK?' today':'')+'"><span>'+escHtml(lbl)+'</span>'+(mn?'<small>'+escHtml(mn)+'</small>':'')+(k===0&&mp?'<small>'+MOON_G[mp.q]+' '+MOON_TXT[mp.q]+' '+mp.t+'</small>':'')+'</div>';
+      out+='<div class="cal-dh'+(key===todayK?' today':'')+'"><span>'+escHtml(lbl)+'</span>'+(mn?'<small>'+escHtml(mn)+'</small>':'')+(wxDay(key)?'<small class="cal-wxs">'+wxDay(key)+'</small>':'')+(k===0&&mp?'<small>'+MOON_G[mp.q]+' '+MOON_TXT[mp.q]+' '+mp.t+'</small>':'')+'</div>';
       if(!list.length){ out+='<div class="cal-empty">Nič naplánované.</div>'; continue; }
       out+=list.map(e=>e.g
         ? '<div class="cal-ev g'+(e.hol?' hol':'')+'" style="--gc:'+escHtml(e.c||'#5b9bd5')+'"><span class="t">'+escHtml(e.time||'celý deň')+'</span><span class="n"'+(e.hol?'':' data-ge="'+escHtml(JSON.stringify({u:e.uid||'',c:e.cid||'',d:e.did||'',b:e.b||0,e:e.en||0,dt:e.date}))+'"')+'>'+escHtml(e.title)+(e.loc?'<span class="cal-loc" data-map="'+escHtml(e.loc)+'">'+N28_PIN_SVG+escHtml(e.loc)+'</span>':'')+'</span><span class="gtag" title="'+escHtml(e.cn||'Google')+'">'+escHtml((e.cn||'G').slice(0,12))+'</span></div>'
@@ -9124,7 +9160,7 @@ function addResurface() {
     if(!currentUser){ showToast('Najprv sa prihlás','warn'); return; }
     const n=new Date(); y=n.getFullYear(); mo=n.getMonth(); sel=ymd(n); resetForm(); render(); m.classList.add('open');
     if(unsub) unsub();
-    loadGcal(false); pullCfg().then(ch=>{ if(ch) loadGcal(true); });
+    loadGcal(false); pullCfg().then(ch=>{ if(ch) loadGcal(true); }); wxLoad(false);
     unsub=onSnapshot(evRef(),snap=>{ events=snap.docs.map(d=>({id:d.id,...d.data()})); render(); },()=>showToast('Kalendár: chýba oprávnenie (Firestore pravidlá pre events)','warn'));
   }
   function close(){ m.classList.remove('open'); if(unsub){unsub();unsub=null;} }
@@ -9173,7 +9209,7 @@ function addResurface() {
     const t=e.target;
     if(t.id==='gcal-hide'){ const ex=extras(); ex.hide=t.value.trim().slice(0,300); lsS(CAL_EXTRAS,ex); loadGcal(false).then(refresh); return true; }
     if(!t.matches('input.n28-sw')) return false;
-    if(t.dataset.ex){ const ex=extras(); ex[t.dataset.ex]=t.checked; lsS(CAL_EXTRAS,ex); loadGcal(false).then(refresh); refresh(); return true; }
+    if(t.dataset.ex){ const ex=extras(); ex[t.dataset.ex]=t.checked; lsS(CAL_EXTRAS,ex); if(t.dataset.ex==='wx'&&t.checked){ wxAskLoc(); wxLoad(true); } loadGcal(false).then(refresh); refresh(); return true; }
     if(t.dataset.dev){ const on=lsJ(DEVCAL,{}); on[t.dataset.dev]=t.checked; lsS(DEVCAL,on); loadGcal(false).then(refresh); return true; }
     if(t.dataset.on){ const list=cals(), c=list.find(x=>x.id===t.dataset.on); if(c){ c.on=t.checked; lsS(GCAL_LIST,list); loadGcal(false).then(refresh); refresh(); } }
     return false;
@@ -9303,7 +9339,7 @@ function addResurface() {
     const evs=(window.n28CalItems?window.n28CalItems(key):[]).slice(0,4);
     const tasks=notes.filter(n=>!n._trash&&n.dueDate&&!n.dueDone&&String(n.dueDate)<=key).sort((a,b)=>(n28DueTs(a)||0)-(n28DueTs(b)||0)).slice(0,5);
     const pins=notes.filter(n=>n.pinned&&!n._trash);
-    const fd=document.getElementById('flow-date'); if(fd){ const mn=window.n28Menina?window.n28Menina(d):''; fd.textContent=d.toLocaleDateString('sk-SK',{weekday:'short',day:'numeric',month:'numeric'})+(mn?' · '+mn:''); }
+    const fd=document.getElementById('flow-date'); if(fd){ const mn=window.n28Menina?window.n28Menina(d):''; fd.innerHTML=escHtml(d.toLocaleDateString('sk-SK',{weekday:'short',day:'numeric',month:'numeric'})+(mn?' · '+mn:''))+(window.n28Wx?' '+window.n28Wx.today():''); }
     let h='';
     if(evs.length||tasks.length) h+='<div class="ft-today">';
     h+=evs.map(e=>'<button type="button" class="ft-ev" data-cal="1"><span class="ft-t">'+escHtml(e.time?(e.end?e.time+'–'+e.end:e.time):'celý deň')+'</span><span class="ft-n">'+escHtml(e.title)+'</span><i style="background:'+escHtml(e.c)+'"></i></button>').join('');
