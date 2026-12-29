@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v243">
+<meta name="n28-build" content="n28-v244">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -1296,7 +1296,7 @@ html[data-theme^="sk-"][data-theme$="-l"] body .note-card.card-tint{background-i
 html body #modal #modal-save.n28-sv-close,html[data-theme] body #modal #modal-save.n28-sv-close{background:color-mix(in srgb,var(--text) 12%,transparent)!important;color:var(--text)!important;box-shadow:none!important;border-color:transparent!important;}
 #modal-save{transition:background .2s,color .2s;white-space:nowrap;}
 </style>
-<style id="n28-v243">
+<style id="n28-v244">
 /* prezentácia (v237) */
 #n28-pres{position:fixed;inset:0;z-index:5000;background:var(--bg);color:var(--text);display:flex;flex-direction:column;}
 #n28-pres .pr-top{display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem calc(.7rem) 1.2rem;padding-top:calc(.7rem + env(safe-area-inset-top,0px));border-bottom:1px solid color-mix(in srgb,var(--text) 9%,transparent);}
@@ -1382,6 +1382,17 @@ html body #modal #modal-save.n28-sv-close,html[data-theme] body #modal #modal-sa
 <style id="n28-fd-v242">
 #flow-date .fd-cal,#flow-date .fd-wx{cursor:pointer;border-radius:6px;transition:color .15s;}
 #flow-date .fd-cal:hover,#flow-date .fd-wx:hover{color:var(--accent-default);}
+</style>
+<style id="n28-pcw-v244">
+#n28-pc-grip{display:none;}
+@media(min-width:1000px){
+  html[data-layout="flow"] body:not(.logged-out) #n28-pc-grip{display:block;position:fixed;top:.65rem;bottom:.65rem;right:calc(var(--pc-ed) + 1.25rem - 4px);width:14px;cursor:col-resize;touch-action:none;z-index:320;}
+  html.n28-ed-wide[data-layout="flow"] #n28-pc-grip{display:none!important;}
+  #n28-pc-grip::after{content:"";position:absolute;left:5px;top:50%;width:4px;height:48px;margin-top:-24px;border-radius:2px;background:var(--border);opacity:.7;transition:background .15s,opacity .15s,height .15s;}
+  #n28-pc-grip:hover::after,#n28-pc-grip.drag::after{background:var(--text2);opacity:1;height:72px;margin-top:-36px;}
+  html[data-layout="flow"] #n28-scratch .sp-grip{display:none;}
+  html.n28-pcw-drag,html.n28-pcw-drag *{cursor:col-resize!important;user-select:none!important;}
+}
 </style>
 <style id="n28-theme-cartoon">
 /* ═══ Téma Cartoon: hrubé obrysy, plné posunuté tiene, pastelové farby (v186) ═══ */
@@ -11447,6 +11458,28 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && n2
     if(e.target.closest('.fd-wx')){ e.preventDefault(); e.stopPropagation(); window.open('https://dvaosem.com/weather28.html','_blank','noopener'); return; }
     if(e.target.closest('.fd-cal')){ e.preventDefault(); e.stopPropagation(); const b=document.getElementById('cal-btn'); if(b) b.click(); }
   });
+})();
+</script>
+<script>
+// šírka pravého panela (poznámka / rýchla poznámka) vo Flow na PC: ťahaj za okraj, dvojklik = pôvodná (v244)
+(function(){
+  var K='n28-pc-ed', g=document.createElement('div'); g.id='n28-pc-grip'; g.title='Ťahaj pre zmenu šírky (dvojklik = pôvodná)'; document.body.appendChild(g);
+  function lim(w){ return Math.max(320, Math.min(Math.round(w), Math.min(1100, window.innerWidth-420))); }
+  function apply(w, keep){
+    if(!w){ document.body.style.removeProperty('--pc-ed'); document.documentElement.style.removeProperty('--sp-w'); try{ localStorage.removeItem(K); localStorage.removeItem('n28-scratch-w'); }catch(e){} return; }
+    w=lim(w); document.body.style.setProperty('--pc-ed', w+'px'); document.documentElement.style.setProperty('--sp-w', w+'px');
+    if(keep){ try{ localStorage.setItem(K,String(w)); localStorage.setItem('n28-scratch-w',String(w)); }catch(e){} }
+  }
+  var w0=0; try{ w0=parseInt(localStorage.getItem(K),10)||0; }catch(e){} if(w0) apply(w0,false);
+  window.addEventListener('resize', function(){ var w=parseInt(document.body.style.getPropertyValue('--pc-ed'),10); if(w) apply(w,false); });
+  g.addEventListener('pointerdown', function(e){
+    e.preventDefault(); try{ g.setPointerCapture(e.pointerId); }catch(_){} g.classList.add('drag'); document.documentElement.classList.add('n28-pcw-drag');
+    var rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||16, off=1.25*rem;
+    var mv=function(ev){ apply(window.innerWidth-ev.clientX-off, false); };
+    var up=function(ev){ g.classList.remove('drag'); document.documentElement.classList.remove('n28-pcw-drag'); g.removeEventListener('pointermove',mv); g.removeEventListener('pointerup',up); g.removeEventListener('pointercancel',up); apply(window.innerWidth-ev.clientX-off, true); };
+    g.addEventListener('pointermove',mv); g.addEventListener('pointerup',up); g.addEventListener('pointercancel',up);
+  });
+  g.addEventListener('dblclick', function(){ apply(0); });
 })();
 </script>
 </body>
