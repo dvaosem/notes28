@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v247">
+<meta name="n28-build" content="n28-v248">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -1296,7 +1296,7 @@ html[data-theme^="sk-"][data-theme$="-l"] body .note-card.card-tint{background-i
 html body #modal #modal-save.n28-sv-close,html[data-theme] body #modal #modal-save.n28-sv-close{background:color-mix(in srgb,var(--text) 12%,transparent)!important;color:var(--text)!important;box-shadow:none!important;border-color:transparent!important;}
 #modal-save{transition:background .2s,color .2s;white-space:nowrap;}
 </style>
-<style id="n28-v247">
+<style id="n28-v248">
 /* prezentácia (v237) */
 #n28-pres{position:fixed;inset:0;z-index:5000;background:var(--bg);color:var(--text);display:flex;flex-direction:column;}
 #n28-pres .pr-top{display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem calc(.7rem) 1.2rem;padding-top:calc(.7rem + env(safe-area-inset-top,0px));border-bottom:1px solid color-mix(in srgb,var(--text) 9%,transparent);}
@@ -11523,6 +11523,34 @@ html[data-layout="flow"] #notes-grid .note-card .card-body{padding-bottom:.9rem!
   html[data-layout="flow"] #flow-date .fd-nd{min-width:0;overflow:hidden;text-overflow:ellipsis;}
   html[data-layout="flow"] #flow-date .fd-wx{flex-shrink:0;padding:.12rem .45rem;font-size:.76rem;}
   html[data-layout="flow"] #topbar-sticky .header-actions{flex-shrink:0;margin-left:auto;}
+}
+</style>
+<style id="n28-editor-v248">
+/* ═══ v248: uhladenie editora poznámky (mobil + web) ═══ */
+#modal #editor{caret-color:var(--accent-default);font-feature-settings:"kern","liga","calt";-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+#modal #editor ::selection,#modal #input-title::selection{background:color-mix(in srgb,var(--accent-default) 30%,transparent);}
+#modal #editor a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--accent-default) 40%,transparent);transition:text-decoration-color .15s;}
+#modal #editor a:hover{text-decoration-color:var(--accent-default);}
+#modal #editor h1,#modal #editor h2,#modal #editor h3{font-weight:650;letter-spacing:-.015em;line-height:1.3;margin:1.1em 0 .35em;}
+#modal #editor h1{font-size:1.45em;}#modal #editor h2{font-size:1.22em;}#modal #editor h3{font-size:1.06em;}
+#modal #editor>h1:first-child,#modal #editor>h2:first-child,#modal #editor>h3:first-child{margin-top:.2em;}
+#modal #editor blockquote{margin:.6em 0;padding:.35em .9em;border-left:3px solid color-mix(in srgb,var(--accent-default) 70%,transparent);background:color-mix(in srgb,var(--accent-default) 6%,transparent);border-radius:0 10px 10px 0;color:color-mix(in srgb,var(--text) 82%,transparent);}
+#modal #editor hr{border:0;height:1px;background:color-mix(in srgb,var(--text) 12%,transparent);margin:1.1em 0;}
+#modal #editor li{margin:.12em 0;}
+#modal #editor li::marker{color:color-mix(in srgb,var(--text) 45%,transparent);}
+#modal #editor code{font-size:.88em;padding:.1em .35em;border-radius:6px;background:color-mix(in srgb,var(--text) 8%,transparent);}
+#modal #input-title{letter-spacing:-.012em;font-weight:650;}
+#modal #word-counter{font-variant-numeric:tabular-nums;}
+/* lišta: mäkší predel namiesto tvrdej čiary */
+#modal .modal-toolbar{border-top-color:transparent!important;box-shadow:0 -1px 0 color-mix(in srgb,var(--text) 7%,transparent),0 -12px 24px -18px rgba(0,0,0,.5)!important;}
+#modal .modal-toolbar .tb{border-radius:10px;transition:background .15s,color .15s,transform .12s;}
+#modal .modal-toolbar .tb:active{transform:scale(.92);}
+/* web / PC: čitateľnejší text a vzdušnejšie okraje */
+@media(min-width:1000px){
+  #modal #editor{font-size:1.02rem;line-height:1.7;}
+  #modal .modal-body{padding-left:1.35rem!important;padding-right:1.35rem!important;}
+  html.n28-ed-wide #modal #editor,html.n28-ed-wide #modal #images-preview{max-width:74ch;margin-left:auto;margin-right:auto;width:100%;}
+  html.n28-ed-wide #modal #input-title{max-width:74ch;}
 }
 </style>
 </body>
