@@ -4,7 +4,7 @@
     android:layout_height="match_parent"
     android:background="#0f0f0f">
 
-    <WebView
+    <com.dvaosem.notes28.ui.N28WebView
         android:id="@+id/webview"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
