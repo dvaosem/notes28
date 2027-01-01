@@ -272,6 +272,12 @@ class MainActivity : AppCompatActivity() {
             cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this@MainActivity)?.toString() ?: ""
         } catch (e: Exception) { "" }
 
+        /** false = v editore skryť systémové menu výberu (Cut/Copy/Paste), true = zobraziť. */
+        @JavascriptInterface
+        fun nativeSelMenu(on: Boolean) {
+            runOnUiThread { (webView as? N28WebView)?.hideSelMenu = !on }
+        }
+
         @JavascriptInterface
         fun copyText(text: String): Boolean {
             runOnUiThread {
