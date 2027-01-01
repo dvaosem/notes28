@@ -265,6 +265,24 @@ class MainActivity : AppCompatActivity() {
 
     inner class AndroidBridge {
 
+        /** Schránka pre menu výberu textu (WebView nedovolí webu čítať schránku). */
+        @JavascriptInterface
+        fun readClipboard(): String = try {
+            val cm = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this@MainActivity)?.toString() ?: ""
+        } catch (e: Exception) { "" }
+
+        @JavascriptInterface
+        fun copyText(text: String): Boolean {
+            runOnUiThread {
+                try {
+                    val cm = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("N28", text))
+                } catch (_: Exception) {}
+            }
+            return true
+        }
+
         /** Spustí systémové hlasové zadávanie (Google). Výsledok príde cez window.n28OnVoice. */
         @JavascriptInterface
         fun voiceInput(): Boolean {
