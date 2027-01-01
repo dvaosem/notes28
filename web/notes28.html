@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v251">
+<meta name="n28-build" content="n28-v252">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -1296,7 +1296,7 @@ html[data-theme^="sk-"][data-theme$="-l"] body .note-card.card-tint{background-i
 html body #modal #modal-save.n28-sv-close,html[data-theme] body #modal #modal-save.n28-sv-close{background:color-mix(in srgb,var(--text) 12%,transparent)!important;color:var(--text)!important;box-shadow:none!important;border-color:transparent!important;}
 #modal-save{transition:background .2s,color .2s;white-space:nowrap;}
 </style>
-<style id="n28-v251">
+<style id="n28-v252">
 /* prezentácia (v237) */
 #n28-pres{position:fixed;inset:0;z-index:5000;background:var(--bg);color:var(--text);display:flex;flex-direction:column;}
 #n28-pres .pr-top{display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem calc(.7rem) 1.2rem;padding-top:calc(.7rem + env(safe-area-inset-top,0px));border-bottom:1px solid color-mix(in srgb,var(--text) 9%,transparent);}
@@ -6156,6 +6156,71 @@ async function runSelectionAI(btn, a) {
 }
 
 function hideGrammarMenu() { _grammarMenu.style.display = 'none'; }
+// ─── v252: mobil — schránka priamo v menu výberu (Kopírovať / Vystrihnúť / Vložiť / Všetko) ───
+(function () {
+  if (!matchMedia('(pointer: coarse)').matches) return;
+  const M = _grammarMenu; M.classList.add('n28-selbar');
+  const ic = p => '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+  const B = (k, l, p) => '<button type="button" data-k="' + k + '">' + ic(p) + '<span>' + l + '</span></button>';
+  const row = document.createElement('div'); row.className = 'n28-selclip';
+  row.innerHTML = B('copy', 'Kopírovať', '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>')
+    + B('cut', 'Vystrihnúť', '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>')
+    + B('paste', 'Vložiť', '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/>')
+    + B('all', 'Všetko', '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><rect x="9" y="9" width="6" height="6" rx="1"/>');
+  M.insertBefore(row, M.firstChild);
+  const ZW = String.fromCharCode(8203);
+  const restore = () => {
+    const r = _grammarRange; if (!r) return null;
+    try { editor.focus({ preventScroll: true }); } catch (_) { editor.focus(); }
+    const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); return s;
+  };
+  const locked = () => { if (editor.contentEditable === 'false') { showToast('Poznámka je zamknutá', 'info'); return true; } return false; };
+  const copyText = t => {
+    t = String(t || '').split(ZW).join('');
+    try { if (window.AndroidBridge && AndroidBridge.copyText && AndroidBridge.copyText(t)) return true; } catch (_) {}
+    let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+    if (!ok && navigator.clipboard) { navigator.clipboard.writeText(t).catch(() => {}); ok = true; }
+    return ok;
+  };
+  const readText = async () => {
+    try { if (window.AndroidBridge && AndroidBridge.readClipboard) return AndroidBridge.readClipboard(); } catch (_) {}
+    if (navigator.clipboard && navigator.clipboard.readText) return await navigator.clipboard.readText();
+    throw new Error('no clipboard');
+  };
+  row.addEventListener('pointerdown', e => e.preventDefault());
+  row.addEventListener('click', async e => {
+    const b = e.target.closest('button[data-k]'); if (!b) return;
+    e.stopPropagation();
+    const k = b.dataset.k;
+    if (k === 'all') {
+      const r = document.createRange(); r.selectNodeContents(editor);
+      editor.focus(); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); _grammarRange = r.cloneRange();
+      return;
+    }
+    const s = restore(); if (!s) return;
+    if (k === 'copy') { copyText(s.toString()) ? showToast('Skopírované', 'success') : showToast('Kopírovanie zlyhalo', 'warn'); hideGrammarMenu(); return; }
+    if (locked()) { hideGrammarMenu(); return; }
+    if (k === 'cut') {
+      if (!copyText(s.toString())) { showToast('Kopírovanie zlyhalo', 'warn'); return; }
+      document.execCommand('delete'); hideGrammarMenu(); showToast('Vystrihnuté', 'success'); return;
+    }
+    if (k === 'paste') {
+      hideGrammarMenu();
+      let t = '';
+      try { t = await readText(); } catch (_) { showToast('Vloženie tu nie je povolené – podrž prst v texte a zvoľ Vložiť', 'info'); return; }
+      if (!t) { showToast('Schránka je prázdna', 'info'); return; }
+      const s2 = restore(); if (!s2) return;
+      document.execCommand('insertText', false, t);
+    }
+  });
+  // menu je širšie – drž ho celé na obrazovke
+  new MutationObserver(() => {
+    if (M.style.display !== 'block') return;
+    const w = M.offsetWidth, vw = window.innerWidth;
+    const l = parseFloat(M.style.left) || 0;
+    if (l + w > vw - 8) M.style.left = Math.max(8, vw - w - 8) + 'px';
+  }).observe(M, { attributes: true, attributeFilter: ['style'] });
+})();
 document.addEventListener('click', e => { if (!_grammarMenu.contains(e.target)) hideGrammarMenu(); });
 document.addEventListener('scroll', hideGrammarMenu, true);
 
@@ -11599,5 +11664,15 @@ html[data-layout="flow"] #notes-grid .note-card .card-body{padding-bottom:.9rem!
   new MutationObserver(function(){ var m=document.getElementById('modal'); if(m&&!m.classList.contains('open')){ tray.classList.remove('open'); fmt.classList.remove('on'); } }).observe(document.getElementById('modal'),{attributes:true,attributeFilter:['class']});
 })();
 </script>
+<style id="n28-selbar-v252">
+#grammar-menu.n28-selbar{border-radius:18px!important;padding:6px!important;max-width:calc(100vw - 16px);box-shadow:0 16px 40px -14px rgba(0,0,0,.6)!important;}
+.n28-selclip{display:grid;grid-template-columns:repeat(4,minmax(62px,1fr));gap:2px;padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--border);}
+.n28-selclip button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:var(--text);font:inherit;font-size:.72rem;padding:9px 4px 7px;border-radius:12px;cursor:pointer;}
+.n28-selclip button:active{background:var(--border);}
+.n28-selclip svg{color:var(--accent-default,currentColor);}
+#grammar-menu.n28-selbar[style*="block"]{display:grid!important;grid-template-columns:1fr 1fr;column-gap:2px;}
+#grammar-menu.n28-selbar>.n28-selclip{grid-column:1/-1;}
+#grammar-menu.n28-selbar>button{font-size:.8rem!important;padding:.55rem .6rem!important;white-space:normal!important;line-height:1.2;text-align:left;border-radius:10px!important;}
+</style>
 </body>
 </html>
