@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <script>try{if(new URLSearchParams(location.search).get('solo')==='1')document.documentElement.classList.add('n28-solo');}catch(e){}</script>
-<meta name="n28-build" content="n28-v254">
+<meta name="n28-build" content="n28-v255">
 <title>N28</title>
 <link rel="icon" type="image/png" href="https://dvaosem.com/n28-icon-v3-192.png">
 <link rel="apple-touch-icon" href="https://dvaosem.com/n28-icon-v3.png">
@@ -1216,11 +1216,35 @@ table.n28-tbl tr:nth-child(even) td{background:color-mix(in srgb,var(--surface2)
 </style>
 <style id="n28-intro-css">
 /* v224: štartovacia animácia (mobil) */
-#n28-bootmark{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;pointer-events:none;font-family:var(--font-head);font-weight:800;font-size:2.6rem;letter-spacing:-1.5px;color:var(--text);opacity:0;}
-#n28-bootmark span{color:var(--accent-default);}
-html:not(.app-ready) body:not(.logged-out) #n28-bootmark{display:flex;animation:n28MarkIn .5s .25s cubic-bezier(.2,.8,.2,1) forwards,n28MarkPulse 1.6s .75s ease-in-out infinite;}
-@keyframes n28MarkIn{from{opacity:0;transform:scale(.92)}to{opacity:.9;transform:scale(1)}}
-@keyframes n28MarkPulse{0%,100%{opacity:.9}50%{opacity:.45}}
+#n28-bootmark{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;color:var(--text);}
+html:not(.app-ready) body:not(.logged-out) #n28-bootmark{display:flex;animation:bmIn .45s .1s cubic-bezier(.2,.8,.2,1) both;}
+#n28-bootmark .bm-svg{width:min(58vw,250px);height:auto;overflow:visible;}
+#n28-bootmark .bm-halo{transform-origin:100px 104px;animation:bmHalo 3.2s ease-in-out infinite alternate;}
+#n28-bootmark .bm-back rect{fill:var(--surface2);stroke:var(--border);stroke-width:1.2;opacity:.55;}
+#n28-bootmark .bm-b1{transform-origin:86px 108px;animation:bmB1 5s ease-in-out infinite alternate;}
+#n28-bootmark .bm-b2{transform-origin:116px 102px;animation:bmB2 6s ease-in-out infinite alternate;}
+#n28-bootmark .bm-card{animation:bmRise .9s cubic-bezier(.16,.84,.3,1) both;}
+#n28-bootmark .bm-paper{fill:var(--surface2);stroke:var(--border);stroke-width:1.4;filter:drop-shadow(0 10px 18px rgba(0,0,0,.28));}
+#n28-bootmark .bm-ln,#n28-bootmark .bm-chk{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:70;stroke-dashoffset:70;animation:bmWrite 2.8s ease-in-out infinite;}
+#n28-bootmark .bm-ln{stroke:var(--text);stroke-opacity:.38;stroke-width:5;}
+#n28-bootmark .bm-l1{stroke:var(--accent-default);stroke-opacity:.9;animation-delay:.5s;}
+#n28-bootmark .bm-l2{animation-delay:.75s;}
+#n28-bootmark .bm-l3{animation-delay:1s;}
+#n28-bootmark .bm-l4{animation-delay:1.45s;}
+#n28-bootmark .bm-box{fill:none;stroke:var(--accent-default);stroke-width:2;opacity:.85;}
+#n28-bootmark .bm-chk{stroke:var(--accent-default);stroke-width:2.6;animation-delay:1.25s;}
+#n28-bootmark .bm-logo{font-family:var(--font-head);font-weight:800;font-size:1.9rem;letter-spacing:-1px;opacity:.92;animation:bmIn .5s .35s cubic-bezier(.2,.8,.2,1) both;}
+#n28-bootmark .bm-logo span{color:var(--accent-default);}
+#n28-bootmark .bm-line{width:64px;height:3px;border-radius:3px;background:color-mix(in srgb,var(--text) 12%,transparent);overflow:hidden;}
+#n28-bootmark .bm-line i{display:block;width:40%;height:100%;border-radius:3px;background:var(--accent-default);animation:bmBar 1.2s ease-in-out infinite;}
+@keyframes bmIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes bmRise{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+@keyframes bmHalo{from{transform:scale(.9);opacity:.75}to{transform:scale(1.08);opacity:1}}
+@keyframes bmB1{from{transform:rotate(-9deg) translateX(-4px)}to{transform:rotate(-5deg) translateX(2px)}}
+@keyframes bmB2{from{transform:rotate(8deg) translateX(3px)}to{transform:rotate(4deg) translateX(-2px)}}
+@keyframes bmWrite{0%{stroke-dashoffset:70}32%,78%{stroke-dashoffset:0;opacity:1}92%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes bmBar{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+@media(prefers-reduced-motion:reduce){#n28-bootmark *{animation:none!important;}#n28-bootmark .bm-ln,#n28-bootmark .bm-chk{stroke-dashoffset:0;}}
 @keyframes n28Rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes n28Drop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @keyframes n28Pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.06)}100%{transform:scale(1)}}
@@ -1296,7 +1320,7 @@ html[data-theme^="sk-"][data-theme$="-l"] body .note-card.card-tint{background-i
 html body #modal #modal-save.n28-sv-close,html[data-theme] body #modal #modal-save.n28-sv-close{background:color-mix(in srgb,var(--text) 12%,transparent)!important;color:var(--text)!important;box-shadow:none!important;border-color:transparent!important;}
 #modal-save{transition:background .2s,color .2s;white-space:nowrap;}
 </style>
-<style id="n28-v254">
+<style id="n28-v255">
 /* prezentácia (v237) */
 #n28-pres{position:fixed;inset:0;z-index:5000;background:var(--bg);color:var(--text);display:flex;flex-direction:column;}
 #n28-pres .pr-top{display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem calc(.7rem) 1.2rem;padding-top:calc(.7rem + env(safe-area-inset-top,0px));border-bottom:1px solid color-mix(in srgb,var(--text) 9%,transparent);}
@@ -1497,7 +1521,7 @@ html body #modal #modal-save.n28-sv-close,html[data-theme] body #modal #modal-sa
 <style id="nhl-bounce">button{-webkit-tap-highlight-color:transparent}button:active:not(:disabled){scale:.94}</style>
 <script id="nhl-bounce-js">(function(){if(!Element.prototype.animate)return;var rm=window.matchMedia?matchMedia('(prefers-reduced-motion:reduce)'):null;var cur=null;document.addEventListener('pointerdown',function(e){var b=e.target&&e.target.closest?e.target.closest('button'):null;cur=(b&&!b.disabled)?b:null},true);document.addEventListener('pointerup',function(){var b=cur;cur=null;if(!b||!b.isConnected||(rm&&rm.matches))return;try{b.animate([{scale:.94},{scale:1.06,offset:.45},{scale:.985,offset:.75},{scale:1}],{duration:380,easing:'ease-out'})}catch(_){}},true);document.addEventListener('pointercancel',function(){cur=null},true)})();</script>
 <body class="logged-out">
-<div id="n28-bootmark" aria-hidden="true">N<span>28</span></div>
+<div id="n28-bootmark" aria-hidden="true"><svg class="bm-svg" viewBox="0 0 200 200"><defs><radialGradient id="bmHalo"><stop offset="0" stop-color="var(--accent-default)" stop-opacity=".34"/><stop offset="1" stop-color="var(--accent-default)" stop-opacity="0"/></radialGradient></defs><circle class="bm-halo" cx="100" cy="104" r="92" fill="url(#bmHalo)"/><g class="bm-back bm-b1"><rect x="40" y="52" width="92" height="112" rx="16"/></g><g class="bm-back bm-b2"><rect x="70" y="46" width="92" height="112" rx="16"/></g><g class="bm-card"><rect class="bm-paper" x="52" y="40" width="96" height="124" rx="18"/><path class="bm-ln bm-l1" d="M68 66h56"/><path class="bm-ln bm-l2" d="M68 84h64"/><path class="bm-ln bm-l3" d="M68 102h40"/><rect class="bm-box" x="68" y="122" width="16" height="16" rx="5"/><path class="bm-chk" d="M71.5 130.5l3.5 3.5 6-7"/><path class="bm-ln bm-l4" d="M92 130h32"/></g></svg><div class="bm-logo">N<span>28</span></div><div class="bm-line"><i></i></div></div>
 
 <!-- Klasický skript (beží ešte pred načítaním Firebase modulov): továreň na slová pre login + odkrytie appky po prvých dátach -->
 <script>
